@@ -4,6 +4,9 @@ import '@fontsource-variable/figtree';
 import '@fontsource-variable/jetbrains-mono';
 import './index.css';
 import App from './App.jsx';
+import { startPwa } from './utils/pwa.js';
+
+startPwa();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

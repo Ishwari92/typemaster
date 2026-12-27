@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
-:root {
+:root,
+[data-theme='dark'] {
   --bg: #121212;
   --raised: #1c1c1b;
   --line: #2e2d2b;
@@ -17,20 +18,85 @@
   color-scheme: dark;
 }
 
-:root[data-theme='light'] {
+[data-theme='light'] {
   --bg: #f7f6f2;
   --raised: #eceae3;
   --line: #d9d6cc;
   --text: #22211f;
   --muted: #66635b;
   --untyped: #7a766d;
-  --accent: #8a6900;
+  --accent: #7f6100;
   --on-accent: #ffffff;
   --correct: #23783a;
   --wrong: #c0322b;
   --chart-1: #8a6900;
   --chart-2: #2a78d6;
   color-scheme: light;
+}
+
+/* Unlocked by level: see utils/themes.js. Tests check every theme's contrast. */
+[data-theme='ocean'] {
+  --bg: #0d1620;
+  --raised: #15212e;
+  --line: #263545;
+  --text: #e2eaf2;
+  --muted: #8a9bab;
+  --untyped: #74879b;
+  --accent: #4cc3e0;
+  --on-accent: #0d1620;
+  --correct: #7ccf8a;
+  --wrong: #f47c74;
+  --chart-1: #2596b4;
+  --chart-2: #c98500;
+  color-scheme: dark;
+}
+
+[data-theme='forest'] {
+  --bg: #101813;
+  --raised: #18231c;
+  --line: #2a382f;
+  --text: #e4ebe4;
+  --muted: #8d9c90;
+  --untyped: #76877a;
+  --accent: #e8a54b;
+  --on-accent: #101813;
+  --correct: #7ccf8a;
+  --wrong: #f47c74;
+  --chart-1: #c07f1f;
+  --chart-2: #3987e5;
+  color-scheme: dark;
+}
+
+[data-theme='lavender'] {
+  --bg: #f6f4fb;
+  --raised: #eae6f4;
+  --line: #d6d0e6;
+  --text: #211e2b;
+  --muted: #5f5a70;
+  --untyped: #736d86;
+  --accent: #5b46b8;
+  --on-accent: #ffffff;
+  --correct: #23783a;
+  --wrong: #c0322b;
+  --chart-1: #5b46b8;
+  --chart-2: #b8730c;
+  color-scheme: light;
+}
+
+[data-theme='dusk'] {
+  --bg: #17131f;
+  --raised: #211b2c;
+  --line: #352d44;
+  --text: #ebe6f2;
+  --muted: #9d93ae;
+  --untyped: #877d98;
+  --accent: #c79bff;
+  --on-accent: #17131f;
+  --correct: #7ccf8a;
+  --wrong: #f47c74;
+  --chart-1: #9b6fe0;
+  --chart-2: #c98500;
+  color-scheme: dark;
 }
 
 @theme inline {

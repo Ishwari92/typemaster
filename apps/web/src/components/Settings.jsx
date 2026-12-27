@@ -1,4 +1,9 @@
+import { Download } from 'lucide-react';
+import Button from './Button.jsx';
 import Modal from './Modal.jsx';
+import { usePwa } from '../hooks/usePwa.js';
+import { installApp } from '../utils/pwa.js';
+import { THEMES, isUnlocked } from '../utils/themes.js';
 import { CARET_STYLES, FONT_SIZE } from '../utils/storage.js';
 import { playKeySound } from '../utils/sound.js';
 
@@ -51,10 +56,24 @@ function Choice({ label, options, value, onChange }) {
   );
 }
 
-export default function Settings({ open, settings, onChange, onClose }) {
+export default function Settings({ open, settings, level, onChange, onClose }) {
+  const { canInstall } = usePwa();
   return (
     <Modal title="Settings" open={open} onClose={onClose}>
-      <Choice label="Theme" options={['dark', 'light']} value={settings.theme} onChange={(v) => onChange('theme', v)} />
+      <Row label="Theme" htmlFor="theme">
+        <select
+          id="theme"
+          value={settings.theme}
+          onChange={(event) => onChange('theme', event.target.value)}
+          className="min-h-11 cursor-pointer rounded-md bg-raised font-medium text-accent"
+        >
+          {Object.entries(THEMES).map(([id, theme]) => (
+            <option key={id} value={id} disabled={!isUnlocked(id, level)} className="text-text disabled:text-muted">
+              {theme.name}{isUnlocked(id, level) ? '' : ` (level ${theme.level})`}
+            </option>
+          ))}
+        </select>
+      </Row>
       <Choice label="Caret style" options={CARET_STYLES} value={settings.caret} onChange={(v) => onChange('caret', v)} />
       <Row label="Font size" htmlFor="font-size">
         <span className="flex items-center gap-3">
@@ -79,6 +98,11 @@ export default function Settings({ open, settings, onChange, onClose }) {
       />
       <Switch label="Show live WPM" checked={settings.showWpm} onChange={(v) => onChange('showWpm', v)} />
       <Switch label="Show live accuracy" checked={settings.showAccuracy} onChange={(v) => onChange('showAccuracy', v)} />
+      {canInstall && (
+        <Row label="Use TypeMaster as an app">
+          <Button icon={Download} onClick={installApp}>Install</Button>
+        </Row>
+      )}
     </Modal>
   );
 }

@@ -2,6 +2,7 @@ import {
   CODE_LANGUAGES, DIFFICULTIES, LANGUAGES, QUOTE_LENGTHS,
 } from '@typemaster/content';
 import { MAX_TEXT_LENGTH } from '@typemaster/engine';
+import { THEMES } from './themes.js';
 
 const KEYS = {
   settings: 'typemaster:settings',
@@ -59,7 +60,7 @@ export function sanitizeSettings(raw) {
   const s = raw ?? {};
   const d = DEFAULT_SETTINGS;
   return {
-    theme: oneOf(s.theme, ['dark', 'light'], d.theme),
+    theme: oneOf(s.theme, Object.keys(THEMES), d.theme),
     sound: bool(s.sound, d.sound),
     caret: oneOf(s.caret, CARET_STYLES, d.caret),
     fontSize: Number.isFinite(s.fontSize)

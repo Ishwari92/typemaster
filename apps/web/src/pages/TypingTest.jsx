@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import Button from '../components/Button.jsx';
 import CustomTextDialog from '../components/CustomTextDialog.jsx';
@@ -7,7 +7,7 @@ import Source from '../components/Source.jsx';
 import TimerSelector from '../components/TimerSelector.jsx';
 import TypingArea from '../components/TypingArea.jsx';
 import TypingStats from '../components/TypingStats.jsx';
-import { testKind } from '@typemaster/engine';
+import { progressFrom, testKind } from '@typemaster/engine';
 import { useTypingTest } from '../hooks/useTypingTest.js';
 import { loadCustomText, saveCustomText } from '../utils/storage.js';
 import { playKeySound } from '../utils/sound.js';
@@ -44,6 +44,9 @@ export default function TypingTest({ config, onConfigChange, settings, history, 
   useEffect(() => {
     if (result && result.total > 0) onComplete({ ...result, completedAt: Date.now() }, details);
   }, [result, details, onComplete]);
+
+  // Available once the finished test is part of the history, on the next render.
+  const gained = useMemo(() => (result ? progressFrom(history, result.id) : null), [result, history]);
 
   const handleKeyDown = useEffectEvent((event) => {
     if (paused || status === 'finished') return;
@@ -89,7 +92,7 @@ export default function TypingTest({ config, onConfigChange, settings, history, 
     const beats = (others) => others.length > 0 && others.every((r) => result.wpm > r.wpm);
     const sameKind = earlier.filter((r) => testKind(r.config) === testKind(result.config));
     const best = beats(earlier) ? 'overall' : beats(sameKind) ? 'kind' : null;
-    return <Results result={result} source={source} best={best} onRestart={() => restart()} />;
+    return <Results result={result} source={source} best={best} gained={gained} onRestart={() => restart()} />;
   }
 
   return (

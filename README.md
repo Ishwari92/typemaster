@@ -30,6 +30,18 @@ Run every command from the project root.
 - **WPM** = (correct / 5) / minutes, **raw WPM** = (total / 5) / minutes, **accuracy** = correct / total × 100
 - **Consistency** = 100 × (1 − standard deviation / mean) of raw WPM per second, for tests of 5 full seconds or more
 
+## Levels and badges
+
+- **XP** = (correct / 5) × accuracy² × difficulty (Easy 0.8, Medium 1, Hard 1.25, Expert 1.5, code 1.25), up to 3,000 a day. Level n needs 100 × n^1.5 XP.
+- Both are worked out from the saved history each time, so clearing the history resets them.
+- Themes are listed in `apps/web/src/utils/themes.js`, with their colours in `index.css`.
+
+## Offline use
+
+The production build includes a service worker that saves the whole app on the first visit, so it opens and works without a connection. It isn't active in `npm run dev`. New versions download in the background and wait for the user to accept them. Installing needs HTTPS (or localhost): use Settings in Chrome and Edge, or Share > Add to Home Screen on an iPhone.
+
+After changing the logo, run `node apps/web/scripts/make-icons.js`.
+
 ## Statistics
 
 - Averages count every test equally. Days, weeks (from Monday) and months follow the device's time zone.

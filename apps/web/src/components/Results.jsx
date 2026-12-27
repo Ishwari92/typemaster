@@ -37,7 +37,23 @@ function Detail({ label, value }) {
   );
 }
 
-export default function Results({ result, source, best, onRestart }) {
+/** XP always, plus a new level and badges when the test brought any. */
+function Gained({ gained }) {
+  const { xp, capped, level, badges } = gained;
+  return (
+    <p className="mt-6 flex animate-rise flex-wrap gap-x-6 gap-y-1">
+      <span>{capped ? `+${xp} XP, today's maximum reached` : `+${xp} XP`}</span>
+      {level && <a href="#/level" className="font-semibold text-accent hover:underline">You reached level {level}</a>}
+      {badges.length > 0 && (
+        <a href="#/level" className="font-semibold text-accent hover:underline">
+          New {badges.length === 1 ? 'badge' : 'badges'}: {badges.map((b) => b.name).join(', ')}
+        </a>
+      )}
+    </p>
+  );
+}
+
+export default function Results({ result, source, best, gained, onRestart }) {
   const headingRef = useRef(null);
   const [message, setMessage] = useState('');
 
@@ -58,6 +74,8 @@ export default function Results({ result, source, best, onRestart }) {
         <Headline label="WPM" value={Math.round(result.wpm)} accent />
         <Headline label="Accuracy" value={formatAccuracy(result.accuracy)} />
       </dl>
+
+      {gained && <Gained gained={gained} />}
 
       <dl className="mt-8 grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-3 lg:grid-cols-6">
         <Detail label="Raw WPM" value={Math.round(result.rawWpm)} />

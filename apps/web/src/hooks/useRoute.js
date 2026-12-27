@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-const ROUTES = ['home', 'test', 'leaderboard', 'statistics'];
+const ROUTES = ['home', 'test', 'leaderboard', 'statistics', 'level'];
 
 const subscribe = (callback) => {
   window.addEventListener('hashchange', callback);

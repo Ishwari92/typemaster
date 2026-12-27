@@ -8,7 +8,7 @@ const LINKS = [
   { route: 'statistics', label: 'Statistics', icon: ChartLine },
 ];
 
-export default function Header({ route, theme, onThemeChange, onOpenSettings }) {
+export default function Header({ route, level, theme, onThemeChange, onOpenSettings }) {
   return (
     <header className="flex flex-wrap items-center gap-x-8 pt-4 sm:pt-6">
       <a href="#/home" className="flex items-center gap-1 text-xl font-bold tracking-tight">
@@ -33,7 +33,16 @@ export default function Header({ route, theme, onThemeChange, onOpenSettings }) 
           </a>
         ))}
       </nav>
-      <div className="-mr-3 ml-auto flex">
+      <div className="-mr-3 ml-auto flex items-center">
+        {level !== null && (
+          <a
+            href="#/level"
+            aria-current={route === 'level' ? 'page' : undefined}
+            className={`flex min-h-11 items-center px-2 text-sm font-medium transition-colors ${route === 'level' ? 'text-accent' : 'text-muted hover:text-text'}`}
+          >
+            Level {level}
+          </a>
+        )}
         <button
           type="button"
           onClick={onOpenSettings}

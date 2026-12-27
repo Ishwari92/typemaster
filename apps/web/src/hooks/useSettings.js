@@ -5,7 +5,10 @@ export function useSettings() {
   const [settings, setSettings] = useState(loadSettings);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = settings.theme;
+    const root = document.documentElement;
+    root.dataset.theme = settings.theme;
+    // Colours the browser's own toolbar and an installed app's title bar.
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
     saveSettings(settings);
   }, [settings]);
 

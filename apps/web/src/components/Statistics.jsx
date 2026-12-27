@@ -28,7 +28,7 @@ function ClearHistory({ onClear }) {
   }
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <p>Delete every saved result? This can't be undone.</p>
+      <p>Delete every saved result, along with your level, badges and unlocked themes? This can't be undone.</p>
       <Button onClick={onClear}>Delete results</Button>
       <Button autoFocus onClick={() => setConfirming(false)}>Keep them</Button>
     </div>

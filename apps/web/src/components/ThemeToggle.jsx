@@ -1,8 +1,10 @@
 import { Moon, Sun } from 'lucide-react';
+import { THEMES } from '../utils/themes.js';
 
 export default function ThemeToggle({ theme, onChange }) {
-  const next = theme === 'dark' ? 'light' : 'dark';
-  const Icon = theme === 'dark' ? Sun : Moon;
+  const isDark = THEMES[theme].base === 'dark';
+  const next = isDark ? 'light' : 'dark';
+  const Icon = isDark ? Sun : Moon;
   return (
     <button
       type="button"

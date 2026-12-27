@@ -14,7 +14,11 @@ export default [
     ...reactHooks.configs.flat.recommended,
   },
   {
-    files: ['**/tests/**/*.js', '**/*.config.js'],
+    files: ['apps/web/pwa/sw.js'],
+    languageOptions: { globals: { ...globals.serviceworker, __FILES__: 'readonly' } },
+  },
+  {
+    files: ['**/tests/**/*.js', '**/*.config.js', 'apps/web/scripts/*.js', 'apps/web/pwa/plugin.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {

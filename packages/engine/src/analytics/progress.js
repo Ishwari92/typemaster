@@ -28,7 +28,7 @@ export function averageOf(results, key) {
  * Periods are local calendar days, weeks starting on Monday, and months. They
  * are stepped with Date fields, not milliseconds, so clock changes can't shift them.
  */
-function shiftPeriod(start, period, steps) {
+export function shiftPeriod(start, period, steps) {
   const d = new Date(start);
   if (period === 'month') return new Date(d.getFullYear(), d.getMonth() + steps, 1).getTime();
   const days = period === 'week' ? steps * 7 : steps;
