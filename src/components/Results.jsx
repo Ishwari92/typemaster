@@ -1,0 +1,75 @@
+import { useEffect, useRef, useState } from 'react';
+import { ChartLine, RotateCcw, Share2 } from 'lucide-react';
+import Button from './Button.jsx';
+import { navigate } from '../hooks/useRoute.js';
+import { describeConfig, formatAccuracy, formatDuration } from '../utils/calculations.js';
+import { shareResult } from '../utils/share.js';
+
+const SHARE_MESSAGES = {
+  shared: 'Result shared.',
+  copied: 'Result copied to your clipboard.',
+  failed: 'Your browser blocked copying. Check its clipboard permission and try again.',
+  cancelled: '',
+};
+
+function Headline({ label, value, accent = false }) {
+  return (
+    <div>
+      <dt className="text-muted">{label}</dt>
+      <dd
+        className={`font-mono text-6xl leading-tight font-semibold tracking-tight tabular-nums sm:text-8xl ${accent ? 'text-accent' : ''}`}
+      >
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function Detail({ label, value }) {
+  return (
+    <div className="animate-rise [animation-delay:120ms]">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="font-mono text-2xl font-medium tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+export default function Results({ result, isNewBest, onRestart }) {
+  const headingRef = useRef(null);
+  const [message, setMessage] = useState('');
+
+  // Focus the heading, not a button: a key still in flight when time runs out
+  // must not trigger anything. Tab then lands on Restart, so Tab + Enter works.
+  useEffect(() => headingRef.current?.focus({ preventScroll: true }), []);
+
+  const share = async () => setMessage(SHARE_MESSAGES[await shareResult(result)]);
+
+  return (
+    <section aria-labelledby="results-title" className="my-auto">
+      <h1 id="results-title" ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
+        {isNewBest ? 'New personal best' : 'Test complete'}
+        <span className="ml-3 font-normal text-muted">{describeConfig(result.config)}</span>
+      </h1>
+
+      <dl className="mt-6 flex animate-rise flex-wrap gap-x-16 gap-y-4">
+        <Headline label="WPM" value={Math.round(result.wpm)} accent />
+        <Headline label="Accuracy" value={formatAccuracy(result.accuracy)} />
+      </dl>
+
+      <dl className="mt-8 grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-5">
+        <Detail label="Raw WPM" value={Math.round(result.rawWpm)} />
+        <Detail label="Correct" value={result.correct} />
+        <Detail label="Incorrect" value={result.incorrect} />
+        <Detail label="Total characters" value={result.total} />
+        <Detail label="Duration" value={formatDuration(result.durationMs)} />
+      </dl>
+
+      <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+        <Button variant="primary" icon={RotateCcw} onClick={onRestart}>Restart test</Button>
+        <Button icon={Share2} onClick={share}>Share results</Button>
+        <Button icon={ChartLine} onClick={() => navigate('statistics')}>View statistics</Button>
+      </div>
+      <p role="status" className="mt-4 min-h-6 text-sm text-muted">{message}</p>
+    </section>
+  );
+}

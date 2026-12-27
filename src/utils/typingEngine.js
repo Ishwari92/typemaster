@@ -1,0 +1,131 @@
+import { generateWords } from './wordGenerator.js';
+
+/*
+ * Pure state machine for a typing test. It knows nothing about React or the
+ * DOM: timestamps arrive with each action, which keeps timing testable.
+ *
+ * Scoring
+ * - correct:   characters that are right in the text as it stands now. Deleting
+ *              one removes its credit, so retyping can't inflate WPM.
+ * - incorrect: every wrong keystroke, including ones corrected later.
+ * - total:     correct + incorrect.
+ */
+
+const TIMED_BUFFER = 80;
+const EXTEND_THRESHOLD = 50;
+const MAX_EXTRA_CHARS = 10;
+
+let sequence = 0;
+const createId = () => `${Date.now().toString(36)}-${(sequence += 1)}-${Math.random().toString(36).slice(2, 8)}`;
+
+export function createTest(config, words) {
+  return {
+    id: createId(),
+    config,
+    words: words ?? generateWords(config.mode === 'words' ? config.amount : TIMED_BUFFER, config),
+    typed: [''],
+    incorrect: 0,
+    status: 'idle',
+    startedAt: null,
+    finishedAt: null,
+  };
+}
+
+export const timeLimit = (config) => (config.mode === 'time' ? config.amount * 1000 : null);
+
+/** Timed tests never run dry: top the word list up well before the end. */
+export const needsMoreWords = (state) =>
+  state.config.mode === 'time' && state.words.length - state.typed.length < EXTEND_THRESHOLD;
+
+export const moreWords = (state) => generateWords(TIMED_BUFFER, state.config, state.words.at(-1));
+
+export function countCorrect({ words, typed }) {
+  let correct = 0;
+  typed.forEach((entry, i) => {
+    const word = words[i];
+    for (let c = 0; c < entry.length && c < word.length; c += 1) {
+      if (entry[c] === word[c]) correct += 1;
+    }
+    const spaceTyped = i < typed.length - 1;
+    if (spaceTyped && entry.length >= word.length) correct += 1;
+  });
+  return correct;
+}
+
+const replaceCurrent = (typed, value) => [...typed.slice(0, -1), value];
+
+function finish(state, finishedAt) {
+  return { ...state, status: 'finished', finishedAt };
+}
+
+function typeChar(state, char, now) {
+  const index = state.typed.length - 1;
+  const word = state.words[index];
+  const current = state.typed[index];
+  const isLastWord = index === state.words.length - 1;
+
+  if (char === ' ' && current === '') return state; // stray or doubled space
+
+  const next =
+    state.status === 'idle' ? { ...state, status: 'running', startedAt: now } : state;
+
+  const limit = timeLimit(state.config);
+  if (limit !== null && now - next.startedAt >= limit) {
+    return finish(next, next.startedAt + limit);
+  }
+
+  if (char === ' ') {
+    const skipped = current.length < word.length;
+    const scored = skipped ? { ...next, incorrect: next.incorrect + 1 } : next;
+    if (isLastWord) return state.config.mode === 'words' ? finish(scored, now) : scored;
+    return { ...scored, typed: [...scored.typed, ''] };
+  }
+
+  const wrong = char !== word[current.length];
+  const value =
+    current.length < word.length + MAX_EXTRA_CHARS ? current + char : current;
+  const updated = {
+    ...next,
+    typed: replaceCurrent(next.typed, value),
+    incorrect: next.incorrect + (wrong ? 1 : 0),
+  };
+  const complete = state.config.mode === 'words' && isLastWord && value.length >= word.length;
+  return complete ? finish(updated, now) : updated;
+}
+
+function backspace(state) {
+  const current = state.typed.at(-1);
+  if (current !== '') return { ...state, typed: replaceCurrent(state.typed, current.slice(0, -1)) };
+  if (state.typed.length > 1) return { ...state, typed: state.typed.slice(0, -1) };
+  return state;
+}
+
+function deleteWord(state) {
+  // At the start of a word, step back and clear the previous one.
+  const typed =
+    state.typed.at(-1) === '' && state.typed.length > 1 ? state.typed.slice(0, -1) : state.typed;
+  return { ...state, typed: replaceCurrent(typed, '') };
+}
+
+export function typingReducer(state, action) {
+  if (action.type === 'reset') return action.test;
+  if (state.status === 'finished') return state;
+
+  switch (action.type) {
+    case 'char':
+      return typeChar(state, action.char, action.now);
+    case 'backspace':
+      return backspace(state);
+    case 'deleteWord':
+      return deleteWord(state);
+    case 'expire': {
+      const limit = timeLimit(state.config);
+      if (state.status !== 'running' || limit === null) return state;
+      return finish(state, state.startedAt + limit);
+    }
+    case 'extend':
+      return needsMoreWords(state) ? { ...state, words: [...state.words, ...action.words] } : state;
+    default:
+      return state;
+  }
+}

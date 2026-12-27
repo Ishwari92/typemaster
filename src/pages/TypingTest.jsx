@@ -1,0 +1,104 @@
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { RotateCcw } from 'lucide-react';
+import Button from '../components/Button.jsx';
+import Results from '../components/Results.jsx';
+import TimerSelector from '../components/TimerSelector.jsx';
+import TypingArea from '../components/TypingArea.jsx';
+import TypingStats from '../components/TypingStats.jsx';
+import { useTypingTest } from '../hooks/useTypingTest.js';
+import { playKeySound } from '../utils/sound.js';
+
+const Key = ({ children }) => (
+  <kbd className="rounded border border-line px-1.5 py-0.5 font-mono text-xs text-text">{children}</kbd>
+);
+
+/** `paused` is true while a dialog covers the page. */
+export default function TypingTest({ config, onConfigChange, settings, history, onComplete, paused }) {
+  const test = useTypingTest(config);
+  const { id, status, result, live, restart } = test;
+  const inputRef = useRef(null);
+  const restartRef = useRef(null);
+  const [active, setActive] = useState(true);
+  const running = status === 'running';
+
+  const focusInput = useCallback(() => inputRef.current?.focus({ preventScroll: true }), []);
+
+  // Ready to type on load, after a restart, and once a dialog closes.
+  useEffect(() => {
+    if (!paused) focusInput();
+  }, [id, paused, focusInput]);
+
+  // Opening a dialog mid-run abandons the run rather than letting time tick away.
+  const abandonRun = useEffectEvent(() => running && restart());
+  useEffect(() => {
+    if (paused) abandonRun();
+  }, [paused]);
+
+  useEffect(() => {
+    if (result && result.total > 0) onComplete(result);
+  }, [result, onComplete]);
+
+  const handleKeyDown = useEffectEvent((event) => {
+    if (paused || status === 'finished') return;
+    const focused = document.activeElement;
+    const typing = focused === inputRef.current;
+
+    if (event.key === 'Tab' && !event.shiftKey && (typing || focused === document.body)) {
+      event.preventDefault();
+      restartRef.current?.focus();
+      return;
+    }
+    if (typing || event.ctrlKey || event.metaKey || event.altKey) return;
+    const pressesControl = event.key === ' ' && focused?.matches('button, a');
+    if ((event.key.length === 1 && !pressesControl) || event.key === 'Backspace') focusInput();
+  });
+
+  useEffect(() => {
+    const listener = (event) => handleKeyDown(event);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, []);
+
+  const changeConfig = (next) => {
+    onConfigChange(next);
+    restart(next);
+  };
+
+  if (result) {
+    const earlier = history.filter((r) => r.id !== result.id);
+    const isNewBest = earlier.length > 0 && earlier.every((r) => result.wpm > r.wpm);
+    return <Results result={result} isNewBest={isNewBest} onRestart={() => restart()} />;
+  }
+
+  return (
+    <section className="my-auto flex flex-col gap-8 sm:gap-10">
+      <h1 className="sr-only">Typing test</h1>
+      <div className={`transition-opacity duration-300 focus-within:opacity-100 hover:opacity-100 ${running ? 'opacity-30' : ''}`}>
+        <TimerSelector config={test.config} onChange={changeConfig} />
+      </div>
+      <TypingStats live={live} showWpm={settings.showWpm} showAccuracy={settings.showAccuracy} />
+      <div
+        className="flex flex-col gap-8"
+        onFocus={() => setActive(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setActive(false);
+        }}
+      >
+        <TypingArea
+          test={test}
+          inputRef={inputRef}
+          active={active || paused}
+          caret={settings.caret}
+          fontSize={settings.fontSize}
+          onKeySound={(correct) => settings.sound && playKeySound(correct)}
+        />
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button ref={restartRef} icon={RotateCcw} onClick={() => restart()}>Restart</Button>
+          <p className="hidden text-sm text-muted sm:block">
+            <Key>Tab</Key> then <Key>Enter</Key> to restart
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,52 @@
+import { Keyboard } from 'lucide-react';
+import Button from '../components/Button.jsx';
+import { navigate } from '../hooks/useRoute.js';
+import { formatAccuracy, summarize } from '../utils/calculations.js';
+import { DURATIONS, WORD_COUNTS } from '../utils/storage.js';
+
+function QuickStart({ label, mode, amounts, unit, onStart }) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-6 border-t border-line py-3">
+      <h2 className="w-24 text-muted">{label}</h2>
+      {amounts.map((amount) => (
+        <button
+          key={amount}
+          type="button"
+          aria-label={`Start a test of ${amount} ${unit}`}
+          onClick={() => onStart(mode, amount)}
+          className="min-h-11 min-w-11 text-left font-mono text-2xl font-medium transition-colors hover:text-accent"
+        >
+          {amount}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function Home({ history, config, onConfigChange }) {
+  const { count, averageWpm, highestWpm, averageAccuracy } = summarize(history);
+  const start = (mode, amount) => {
+    onConfigChange({ ...config, mode, amount });
+    navigate('test');
+  };
+
+  return (
+    <section className="my-auto animate-rise">
+      <h1 className="text-5xl font-bold tracking-tight text-balance sm:text-7xl">
+        How fast do you type?
+      </h1>
+      <p className="mt-5 max-w-prose text-lg text-muted">
+        {count > 0
+          ? `Your best is ${Math.round(highestWpm)} WPM. You average ${Math.round(averageWpm)} WPM at ${formatAccuracy(averageAccuracy)} accuracy.`
+          : 'The clock starts on your first keystroke. Results stay on this device.'}
+      </p>
+      <Button variant="primary" icon={Keyboard} className="mt-8" onClick={() => navigate('test')}>
+        Start typing test
+      </Button>
+      <div className="mt-14 max-w-xl">
+        <QuickStart label="Seconds" mode="time" amounts={DURATIONS} unit="seconds" onStart={start} />
+        <QuickStart label="Words" mode="words" amounts={WORD_COUNTS} unit="words" onStart={start} />
+      </div>
+    </section>
+  );
+}
