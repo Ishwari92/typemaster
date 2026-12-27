@@ -7,6 +7,7 @@ import Source from '../components/Source.jsx';
 import TimerSelector from '../components/TimerSelector.jsx';
 import TypingArea from '../components/TypingArea.jsx';
 import TypingStats from '../components/TypingStats.jsx';
+import { testKind } from '@typemaster/engine';
 import { useTypingTest } from '../hooks/useTypingTest.js';
 import { loadCustomText, saveCustomText } from '../utils/storage.js';
 import { playKeySound } from '../utils/sound.js';
@@ -85,8 +86,10 @@ export default function TypingTest({ config, onConfigChange, settings, history, 
 
   if (result) {
     const earlier = history.filter((r) => r.id !== result.id);
-    const isNewBest = earlier.length > 0 && earlier.every((r) => result.wpm > r.wpm);
-    return <Results result={result} source={source} isNewBest={isNewBest} onRestart={() => restart()} />;
+    const beats = (others) => others.length > 0 && others.every((r) => result.wpm > r.wpm);
+    const sameKind = earlier.filter((r) => testKind(r.config) === testKind(result.config));
+    const best = beats(earlier) ? 'overall' : beats(sameKind) ? 'kind' : null;
+    return <Results result={result} source={source} best={best} onRestart={() => restart()} />;
   }
 
   return (

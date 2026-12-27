@@ -13,6 +13,8 @@ const SHARE_MESSAGES = {
   cancelled: '',
 };
 
+const HEADINGS = { overall: 'New personal best', kind: 'New best for this test' };
+
 function Headline({ label, value, accent = false }) {
   return (
     <div>
@@ -35,7 +37,7 @@ function Detail({ label, value }) {
   );
 }
 
-export default function Results({ result, source, isNewBest, onRestart }) {
+export default function Results({ result, source, best, onRestart }) {
   const headingRef = useRef(null);
   const [message, setMessage] = useState('');
 
@@ -48,7 +50,7 @@ export default function Results({ result, source, isNewBest, onRestart }) {
   return (
     <section aria-labelledby="results-title" className="my-auto">
       <h1 id="results-title" ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
-        {isNewBest ? 'New personal best' : 'Test complete'}
+        {HEADINGS[best] ?? 'Test complete'}
         <span className="ml-3 font-normal text-muted">{describeConfig(result.config)}</span>
       </h1>
 
@@ -57,8 +59,12 @@ export default function Results({ result, source, isNewBest, onRestart }) {
         <Headline label="Accuracy" value={formatAccuracy(result.accuracy)} />
       </dl>
 
-      <dl className="mt-8 grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-5">
+      <dl className="mt-8 grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-3 lg:grid-cols-6">
         <Detail label="Raw WPM" value={Math.round(result.rawWpm)} />
+        <Detail
+          label="Consistency"
+          value={result.consistency === null ? 'Too short' : formatAccuracy(result.consistency)}
+        />
         <Detail label="Correct" value={result.correct} />
         <Detail label="Incorrect" value={result.incorrect} />
         <Detail label="Total characters" value={result.total} />

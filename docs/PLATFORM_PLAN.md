@@ -1,6 +1,6 @@
 # TypeMaster platform plan
 
-Status: **approved. Phases 0 and 1 are built; phases 2-10 are not.**
+Status: **approved. Phases 0-2 are built; phases 3-10 are not.**
 
 ## 1. Where the code stands
 

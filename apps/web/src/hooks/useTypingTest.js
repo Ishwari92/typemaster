@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import {
-  analyzeTest, buildResult, calculateAccuracy, calculateWpm, countCorrect, moreWords, needsMoreWords, timeLimit, typingReducer,
+  analyzeTest, buildResult, calculateAccuracy, calculateConsistency, calculateWpm, countCorrect, moreWords, needsMoreWords, timeLimit, typingReducer,
 } from '@typemaster/engine';
 import { createTestFor } from '@typemaster/content';
 import { useTimer } from './useTimer.js';
@@ -29,18 +29,19 @@ export function useTypingTest(initialConfig, initialText) {
   const correct = useMemo(() => countCorrect(state), [state]);
   const total = correct + incorrect;
 
+  const details = useMemo(() => (status === 'finished' ? analyzeTest(state) : null), [status, state]);
+
   const result = useMemo(() => {
-    if (status !== 'finished') return null;
-    return buildResult({
+    if (!details) return null;
+    const totals = buildResult({
       id: state.id,
       config,
       correct,
       incorrect,
       elapsedMs: state.finishedAt - state.startedAt,
     });
-  }, [status, state, config, correct, incorrect]);
-
-  const details = useMemo(() => (status === 'finished' ? analyzeTest(state) : null), [status, state]);
+    return { ...totals, consistency: calculateConsistency(details.samples) };
+  }, [details, state, config, correct, incorrect]);
 
   const typeChar = useCallback(
     (char) => dispatch({ type: 'char', char, now: performance.now() }),

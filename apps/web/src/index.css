@@ -11,6 +11,9 @@
   --on-accent: #121212;
   --correct: #7ccf8a;
   --wrong: #f26a63;
+  /* Checked for contrast and colour blindness against --bg. */
+  --chart-1: #b8930c;
+  --chart-2: #3987e5;
   color-scheme: dark;
 }
 
@@ -25,6 +28,8 @@
   --on-accent: #ffffff;
   --correct: #23783a;
   --wrong: #c0322b;
+  --chart-1: #8a6900;
+  --chart-2: #2a78d6;
   color-scheme: light;
 }
 
@@ -171,6 +176,29 @@
 
 .caret-idle::before {
   animation: blink 1.1s ease-in-out infinite;
+}
+
+/* One hue, from faint to strong with the number of tests. */
+.calendar-day {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.calendar-day[data-level='1'] {
+  background: color-mix(in oklab, var(--accent) 40%, var(--bg));
+}
+
+.calendar-day[data-level='2'] {
+  background: color-mix(in oklab, var(--accent) 60%, var(--bg));
+}
+
+.calendar-day[data-level='3'] {
+  background: color-mix(in oklab, var(--accent) 80%, var(--bg));
+}
+
+.calendar-day[data-level='4'] {
+  background: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

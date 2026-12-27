@@ -44,12 +44,14 @@ function sampleWpm(log, durationMs) {
  *
  * chars: { expected character: [attempts, errors, ms] }. An extra letter at the
  *        end of a word counts against the space or line break expected there.
+ * mistakes: { expected character: { typed character: count } }.
  * words: { word: [attempts, errors, ms] }. An error is a word with at least one
  *        wrong key, even if corrected. A word cut off by the timer is left out.
  */
 export function analyzeTest({ config, words, separators, log, startedAt, finishedAt }) {
   // No prototype, so a word such as "constructor" can be a key.
   const chars = Object.create(null);
+  const mistakes = {};
   const visited = new Map();
   let previousMs = 0;
 
@@ -66,7 +68,11 @@ export function analyzeTest({ config, words, separators, log, startedAt, finishe
     const expected = words[index][state.typed[index].length] ?? separatorKey(state, index);
     const wrong = input !== expected;
     add(chars, expected, wrong, gap);
-    if (wrong) visit.wrong = true;
+    if (wrong) {
+      visit.wrong = true;
+      const typed = (mistakes[expected] ??= {});
+      typed[input] = (typed[input] ?? 0) + 1;
+    }
   });
 
   const wordStats = Object.create(null);
@@ -78,6 +84,7 @@ export function analyzeTest({ config, words, separators, log, startedAt, finishe
 
   return {
     chars: { ...chars },
+    mistakes,
     words: { ...wordStats },
     samples: sampleWpm(log, finishedAt - startedAt),
   };

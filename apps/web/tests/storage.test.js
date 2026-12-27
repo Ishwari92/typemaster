@@ -1,7 +1,7 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
-import { describeConfig } from '../src/utils/format.js';
+import { describeConfig, formatPracticeTime } from '../src/utils/format.js';
 import { loadConfig, sanitizeConfig, sanitizeHistory, sanitizeSettings } from '../src/utils/storage.js';
 
 const KEY = 'typemaster:history';
@@ -97,6 +97,18 @@ test('a failed migration keeps the old copy', async () => {
     IDBObjectStore.prototype.put = put;
   }
   assert.equal(JSON.parse(localStorage.getItem(KEY)).length, 1);
+});
+
+test('details load for the results that have them', async () => {
+  await store.addResult(result('a', 1), details);
+  await store.addResult(result('b', 2), null);
+  assert.deepEqual(await store.loadDetails(['b', 'a', 'missing']), [{ id: 'a', ...details }]);
+  await store.clearHistory();
+  assert.deepEqual(await store.loadDetails(['a']), []);
+});
+
+test('practice time is readable', () => {
+  assert.deepEqual([45000, 60000, 3599000, 11100000].map(formatPracticeTime), ['45s', '1m', '1h 0m', '3h 5m']);
 });
 
 test('clearing removes every copy', async () => {

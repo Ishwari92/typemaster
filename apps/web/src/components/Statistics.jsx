@@ -1,14 +1,14 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import { Keyboard, Trash2 } from 'lucide-react';
 import Button from './Button.jsx';
-import ChartBoundary from './ChartBoundary.jsx';
 import HistoryTable from './HistoryTable.jsx';
+import PersonalBests from './analytics/PersonalBests.jsx';
+import PracticeCalendar from './analytics/PracticeCalendar.jsx';
+import Progress from './analytics/Progress.jsx';
+import WeakSpots from './analytics/WeakSpots.jsx';
 import { navigate } from '../hooks/useRoute.js';
-import { summarize } from '@typemaster/engine';
-import { describeConfig, formatAccuracy } from '../utils/format.js';
-
-// Recharts is the heaviest dependency, so it stays out of the typing bundle.
-const WpmChart = lazy(() => import('./WpmChart.jsx'));
+import { averageOf, summarize } from '@typemaster/engine';
+import { describeConfig, formatAccuracy, formatPracticeTime } from '../utils/format.js';
 
 const RECENT_COUNT = 10;
 
@@ -37,6 +37,7 @@ function ClearHistory({ onClear }) {
 
 export default function Statistics({ history, onClear }) {
   const [showAll, setShowAll] = useState(false);
+  const [now] = useState(Date.now);
   const { count, averageWpm, highestWpm, averageAccuracy, best } = summarize(history);
 
   if (count === 0) {
@@ -53,18 +54,22 @@ export default function Statistics({ history, onClear }) {
     );
   }
 
+  const consistency = averageOf(history, 'consistency');
+  const practiceMs = history.reduce((sum, r) => sum + r.durationMs, 0);
   const newestFirst = [...history].reverse();
   const visible = showAll ? newestFirst : newestFirst.slice(0, RECENT_COUNT);
 
   return (
-    <div className="flex animate-rise flex-col gap-12">
+    <div className="flex animate-rise flex-col gap-14">
       <section>
         <h1 className="text-3xl font-bold tracking-tight">Statistics</h1>
-        <dl className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-4">
+        <dl className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-3">
           <Stat label="Tests completed" value={count} />
           <Stat label="Average WPM" value={Math.round(averageWpm)} />
           <Stat label="Highest WPM" value={Math.round(highestWpm)} />
           <Stat label="Average accuracy" value={formatAccuracy(averageAccuracy)} />
+          <Stat label="Average consistency" value={consistency === null ? '–' : formatAccuracy(consistency)} />
+          <Stat label="Time practised" value={formatPracticeTime(practiceMs)} />
         </dl>
         <p className="mt-6 text-muted">
           Best performance:{' '}
@@ -75,16 +80,10 @@ export default function Statistics({ history, onClear }) {
         </p>
       </section>
 
-      <section>
-        <h2 className="text-lg font-semibold">WPM progress</h2>
-        <div className="mt-4 h-64">
-          <ChartBoundary>
-            <Suspense fallback={null}>
-              <WpmChart history={history} />
-            </Suspense>
-          </ChartBoundary>
-        </div>
-      </section>
+      <Progress history={history} now={now} />
+      <WeakSpots history={history} />
+      <PracticeCalendar history={history} now={now} />
+      <PersonalBests history={history} />
 
       <section>
         <h2 className="mb-2 text-lg font-semibold">Recent tests</h2>

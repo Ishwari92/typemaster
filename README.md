@@ -28,3 +28,11 @@ Run every command from the project root.
 - **Incorrect**: every wrong keystroke, including ones you fix. Skipping the rest of a word with space counts as one.
 - **Total** = correct + incorrect
 - **WPM** = (correct / 5) / minutes, **raw WPM** = (total / 5) / minutes, **accuracy** = correct / total × 100
+- **Consistency** = 100 × (1 − standard deviation / mean) of raw WPM per second, for tests of 5 full seconds or more
+
+## Statistics
+
+- Averages count every test equally. Days, weeks (from Monday) and months follow the device's time zone.
+- A streak day needs a finished test of 15 seconds or more.
+- Weak characters need 20 attempts and weak words 3, with at least 2 mistakes, across the latest 100 tests. Corrected mistakes count.
+- Results from version 1 hold totals only, so they have no consistency or mistake detail.

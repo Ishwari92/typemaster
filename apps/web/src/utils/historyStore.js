@@ -95,6 +95,19 @@ export async function addResult(result, details) {
   }
 }
 
+/** Keystroke analysis for these results. Those saved without any are left out. */
+export async function loadDetails(ids) {
+  try {
+    const requests = [];
+    await transact('details', 'readonly', (tx) => {
+      for (const id of ids) requests.push(tx.objectStore('details').get(id));
+    });
+    return requests.map((request) => request.result).filter((d) => d?.chars && d.words);
+  } catch {
+    return []; // details are only kept in IndexedDB
+  }
+}
+
 export async function clearHistory() {
   removeLegacyHistory();
   try {
