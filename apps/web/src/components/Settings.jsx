@@ -1,5 +1,4 @@
-import { useEffect, useRef } from 'react';
-import { X } from 'lucide-react';
+import Modal from './Modal.jsx';
 import { CARET_STYLES, FONT_SIZE } from '../utils/storage.js';
 import { playKeySound } from '../utils/sound.js';
 
@@ -53,60 +52,33 @@ function Choice({ label, options, value, onChange }) {
 }
 
 export default function Settings({ open, settings, onChange, onClose }) {
-  const dialogRef = useRef(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="settings-title"
-      onClose={onClose}
-      onClick={(event) => event.target === event.currentTarget && onClose()}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-line bg-raised text-text backdrop:bg-black/60 open:animate-rise"
-    >
-      <div className="px-6 py-4">
-        <div className="flex items-center justify-between pb-2">
-          <h2 id="settings-title" className="text-lg font-semibold">Settings</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close settings"
-            className="-mr-3 grid size-11 place-items-center rounded-md text-muted hover:text-text"
-          >
-            <X size={20} aria-hidden="true" />
-          </button>
-        </div>
-        <Choice label="Theme" options={['dark', 'light']} value={settings.theme} onChange={(v) => onChange('theme', v)} />
-        <Choice label="Caret style" options={CARET_STYLES} value={settings.caret} onChange={(v) => onChange('caret', v)} />
-        <Row label="Font size" htmlFor="font-size">
-          <span className="flex items-center gap-3">
-            <input
-              id="font-size"
-              type="range"
-              {...FONT_SIZE}
-              value={settings.fontSize}
-              onChange={(event) => onChange('fontSize', Number(event.target.value))}
-              className="w-32 accent-(--accent)"
-            />
-            <output htmlFor="font-size" className="w-11 text-right font-mono text-sm">{settings.fontSize}px</output>
-          </span>
-        </Row>
-        <Switch
-          label="Sound effects"
-          checked={settings.sound}
-          onChange={(v) => {
-            onChange('sound', v);
-            if (v) playKeySound(true);
-          }}
-        />
-        <Switch label="Show live WPM" checked={settings.showWpm} onChange={(v) => onChange('showWpm', v)} />
-        <Switch label="Show live accuracy" checked={settings.showAccuracy} onChange={(v) => onChange('showAccuracy', v)} />
-      </div>
-    </dialog>
+    <Modal title="Settings" open={open} onClose={onClose}>
+      <Choice label="Theme" options={['dark', 'light']} value={settings.theme} onChange={(v) => onChange('theme', v)} />
+      <Choice label="Caret style" options={CARET_STYLES} value={settings.caret} onChange={(v) => onChange('caret', v)} />
+      <Row label="Font size" htmlFor="font-size">
+        <span className="flex items-center gap-3">
+          <input
+            id="font-size"
+            type="range"
+            {...FONT_SIZE}
+            value={settings.fontSize}
+            onChange={(event) => onChange('fontSize', Number(event.target.value))}
+            className="w-32 accent-(--accent)"
+          />
+          <output htmlFor="font-size" className="w-11 text-right font-mono text-sm">{settings.fontSize}px</output>
+        </span>
+      </Row>
+      <Switch
+        label="Sound effects"
+        checked={settings.sound}
+        onChange={(v) => {
+          onChange('sound', v);
+          if (v) playKeySound(true);
+        }}
+      />
+      <Switch label="Show live WPM" checked={settings.showWpm} onChange={(v) => onChange('showWpm', v)} />
+      <Switch label="Show live accuracy" checked={settings.showAccuracy} onChange={(v) => onChange('showAccuracy', v)} />
+    </Modal>
   );
 }

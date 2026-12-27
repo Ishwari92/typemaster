@@ -1,21 +1,27 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import Button from '../components/Button.jsx';
+import CustomTextDialog from '../components/CustomTextDialog.jsx';
 import Results from '../components/Results.jsx';
+import Source from '../components/Source.jsx';
 import TimerSelector from '../components/TimerSelector.jsx';
 import TypingArea from '../components/TypingArea.jsx';
 import TypingStats from '../components/TypingStats.jsx';
 import { useTypingTest } from '../hooks/useTypingTest.js';
+import { loadCustomText, saveCustomText } from '../utils/storage.js';
 import { playKeySound } from '../utils/sound.js';
 
 const Key = ({ children }) => (
   <kbd className="rounded border border-line px-1.5 py-0.5 font-mono text-xs text-text">{children}</kbd>
 );
 
-/** `paused` is true while a dialog covers the page. */
-export default function TypingTest({ config, onConfigChange, settings, history, onComplete, paused }) {
-  const test = useTypingTest(config);
-  const { id, status, result, details, live, restart } = test;
+/** `paused` is true while the settings dialog covers the page. */
+export default function TypingTest({ config, onConfigChange, settings, history, onComplete, paused: covered }) {
+  const [customText, setCustomText] = useState(loadCustomText);
+  const [editing, setEditing] = useState(false);
+  const paused = covered || editing;
+  const test = useTypingTest(config, customText);
+  const { id, source, status, result, details, live, restart } = test;
   const inputRef = useRef(null);
   const restartRef = useRef(null);
   const [active, setActive] = useState(true);
@@ -60,21 +66,38 @@ export default function TypingTest({ config, onConfigChange, settings, history, 
   }, []);
 
   const changeConfig = (next) => {
+    if (next.mode === 'custom' && !customText) {
+      setEditing(true); // nothing to type yet
+      return;
+    }
     onConfigChange(next);
-    restart(next);
+    restart(next, customText);
+  };
+
+  const applyText = (text) => {
+    const next = { ...test.config, mode: 'custom' };
+    setCustomText(text);
+    saveCustomText(text);
+    setEditing(false);
+    onConfigChange(next);
+    restart(next, text);
   };
 
   if (result) {
     const earlier = history.filter((r) => r.id !== result.id);
     const isNewBest = earlier.length > 0 && earlier.every((r) => result.wpm > r.wpm);
-    return <Results result={result} isNewBest={isNewBest} onRestart={() => restart()} />;
+    return <Results result={result} source={source} isNewBest={isNewBest} onRestart={() => restart()} />;
   }
 
   return (
-    <section className="my-auto flex flex-col gap-8 sm:gap-10">
+    <section className="flex flex-col gap-8 sm:my-auto sm:gap-10">
       <h1 className="sr-only">Typing test</h1>
-      <div className={`transition-opacity duration-300 focus-within:opacity-100 hover:opacity-100 ${running ? 'opacity-30' : ''}`}>
-        <TimerSelector config={test.config} onChange={changeConfig} />
+      <div className={`transition-opacity duration-300 focus-within:opacity-100 hover:opacity-100 ${running ? 'opacity-30 max-sm:hidden' : ''}`}>
+        <TimerSelector
+          config={test.config}
+          onChange={changeConfig}
+          onEditText={() => setEditing(true)}
+        />
       </div>
       <TypingStats live={live} showWpm={settings.showWpm} showAccuracy={settings.showAccuracy} />
       <div
@@ -92,6 +115,7 @@ export default function TypingTest({ config, onConfigChange, settings, history, 
           fontSize={settings.fontSize}
           onKeySound={(correct) => settings.sound && playKeySound(correct)}
         />
+        <Source source={source} />
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Button ref={restartRef} icon={RotateCcw} onClick={() => restart()}>Restart</Button>
           <p className="hidden text-sm text-muted sm:block">
@@ -99,6 +123,12 @@ export default function TypingTest({ config, onConfigChange, settings, history, 
           </p>
         </div>
       </div>
+      <CustomTextDialog
+        open={editing}
+        initialText={customText}
+        onSubmit={applyText}
+        onClose={() => setEditing(false)}
+      />
     </section>
   );
 }

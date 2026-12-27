@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChartLine, RotateCcw, Share2 } from 'lucide-react';
 import Button from './Button.jsx';
+import Source from './Source.jsx';
 import { navigate } from '../hooks/useRoute.js';
 import { describeConfig, formatAccuracy, formatDuration } from '../utils/format.js';
 import { shareResult } from '../utils/share.js';
@@ -34,7 +35,7 @@ function Detail({ label, value }) {
   );
 }
 
-export default function Results({ result, isNewBest, onRestart }) {
+export default function Results({ result, source, isNewBest, onRestart }) {
   const headingRef = useRef(null);
   const [message, setMessage] = useState('');
 
@@ -63,6 +64,8 @@ export default function Results({ result, isNewBest, onRestart }) {
         <Detail label="Total characters" value={result.total} />
         <Detail label="Duration" value={formatDuration(result.durationMs)} />
       </dl>
+
+      <Source source={source} className="mt-8" />
 
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
         <Button variant="primary" icon={RotateCcw} onClick={onRestart}>Restart test</Button>

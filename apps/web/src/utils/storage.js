@@ -1,7 +1,13 @@
+import {
+  CODE_LANGUAGES, DIFFICULTIES, LANGUAGES, QUOTE_LENGTHS,
+} from '@typemaster/content';
+import { MAX_TEXT_LENGTH } from '@typemaster/engine';
+
 const KEYS = {
   settings: 'typemaster:settings',
   history: 'typemaster:history',
   config: 'typemaster:config',
+  customText: 'typemaster:customText',
 };
 
 export const DURATIONS = [15, 30, 60, 120];
@@ -18,7 +24,16 @@ export const DEFAULT_SETTINGS = {
   showAccuracy: true,
 };
 
-export const DEFAULT_CONFIG = { mode: 'time', amount: 30, punctuation: false, numbers: false };
+export const DEFAULT_CONFIG = {
+  mode: 'time',
+  amount: 30,
+  punctuation: false,
+  numbers: false,
+  language: 'en',
+  difficulty: 'medium',
+  quoteLength: 'any',
+  codeLanguage: 'javascript',
+};
 
 function read(key) {
   try {
@@ -57,14 +72,20 @@ export function sanitizeSettings(raw) {
 
 export function sanitizeConfig(raw) {
   const c = raw ?? {};
+  const d = DEFAULT_CONFIG;
   const valid =
     (c.mode === 'time' && DURATIONS.includes(c.amount)) ||
-    (c.mode === 'words' && WORD_COUNTS.includes(c.amount));
+    (c.mode === 'words' && WORD_COUNTS.includes(c.amount)) ||
+    ['quote', 'code', 'custom'].includes(c.mode);
   return {
-    mode: valid ? c.mode : DEFAULT_CONFIG.mode,
-    amount: valid ? c.amount : DEFAULT_CONFIG.amount,
+    mode: valid ? c.mode : d.mode,
+    amount: valid && Number.isFinite(c.amount) ? c.amount : d.amount,
     punctuation: bool(c.punctuation, false),
     numbers: bool(c.numbers, false),
+    language: oneOf(c.language, Object.keys(LANGUAGES), d.language),
+    difficulty: oneOf(c.difficulty, Object.keys(DIFFICULTIES), d.difficulty),
+    quoteLength: oneOf(c.quoteLength, Object.keys(QUOTE_LENGTHS), d.quoteLength),
+    codeLanguage: oneOf(c.codeLanguage, Object.keys(CODE_LANGUAGES), d.codeLanguage),
   };
 }
 
@@ -82,7 +103,17 @@ export function sanitizeHistory(raw) {
 export const loadSettings = () => sanitizeSettings(read(KEYS.settings));
 export const saveSettings = (settings) => write(KEYS.settings, settings);
 
-export const loadConfig = () => sanitizeConfig(read(KEYS.config));
+export function loadCustomText() {
+  const text = read(KEYS.customText);
+  return typeof text === 'string' ? text.slice(0, MAX_TEXT_LENGTH) : '';
+}
+export const saveCustomText = (text) => write(KEYS.customText, text);
+
+/** Custom mode without its text would leave nothing to type. */
+export function loadConfig() {
+  const config = sanitizeConfig(read(KEYS.config));
+  return config.mode === 'custom' && !loadCustomText() ? { ...DEFAULT_CONFIG } : config;
+}
 export const saveConfig = (config) => write(KEYS.config, config);
 
 /*

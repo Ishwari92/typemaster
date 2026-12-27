@@ -1,7 +1,8 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
-import { sanitizeConfig, sanitizeHistory, sanitizeSettings } from '../src/utils/storage.js';
+import { describeConfig } from '../src/utils/format.js';
+import { loadConfig, sanitizeConfig, sanitizeHistory, sanitizeSettings } from '../src/utils/storage.js';
 
 const KEY = 'typemaster:history';
 const result = (id, completedAt = 1) => ({
@@ -31,6 +32,9 @@ test('saved values are sanitized', () => {
   assert.deepEqual(sanitizeHistory('junk'), []);
   assert.equal(sanitizeSettings({ fontSize: 900, theme: 'pink' }).fontSize, 40);
   assert.equal(sanitizeConfig({ mode: 'time', amount: 25 }).amount, 30);
+  const upgraded = sanitizeConfig({ mode: 'words', amount: 50, punctuation: true, numbers: false });
+  assert.deepEqual([upgraded.mode, upgraded.amount, upgraded.language, upgraded.difficulty], ['words', 50, 'en', 'medium']);
+  assert.equal(sanitizeConfig({ mode: 'code', codeLanguage: 'cobol' }).codeLanguage, 'javascript');
 });
 
 test('version 1 history migrates intact, then the old copy goes', async () => {
@@ -45,6 +49,17 @@ test('results written by an old tab are merged without duplicates', async () => 
   await store.addResult(result('a', 1), details);
   localStorage.setItem(KEY, JSON.stringify([result('a', 1), result('b', 2)]));
   assert.deepEqual(ids(await store.loadHistory()), ['a', 'b']);
+});
+
+test('custom mode is not restored without its text', () => {
+  localStorage.setItem('typemaster:config', JSON.stringify({ mode: 'custom', amount: 30 }));
+  assert.equal(loadConfig().mode, 'time');
+  localStorage.setItem('typemaster:customText', JSON.stringify('some text'));
+  assert.equal(loadConfig().mode, 'custom');
+});
+
+test('results from before modes existed are still described', () => {
+  assert.equal(describeConfig({ mode: 'time', amount: 30, punctuation: true, numbers: false }), '30 seconds, punctuation');
 });
 
 test('corrupt old history is ignored', async () => {

@@ -17,6 +17,7 @@ Requires Node 22.12 or newer.
 
 - `apps/web`: the React app.
 - `packages/engine`: typing rules, scoring, word generation and keystroke analysis. It has no dependencies and doesn't touch the browser, so a server can reuse it. Lint and tests enforce this.
+- `packages/content`: word lists, quotes and code snippets, and the choice of what to type for each mode. Quotes must be public domain, with author and work recorded; tests check that every item can be typed.
 - `docs/PLATFORM_PLAN.md`: architecture and roadmap.
 
 Run every command from the project root.

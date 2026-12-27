@@ -26,11 +26,19 @@ export const DELETE_WORD = '\x17';
 let sequence = 0;
 const createId = () => `${Date.now().toString(36)}-${(sequence += 1)}-${Math.random().toString(36).slice(2, 8)}`;
 
-export function createTest(config, words) {
+/**
+ * `separators[i]` is what follows word i: a space (the default), or a line break
+ * plus the next line's indentation, which is filled in for the typist.
+ * Without `words`, random ones are generated using `wordOptions`.
+ */
+export function createTest(config, words, { separators = null, source = null, wordOptions = null } = {}) {
   return {
     id: createId(),
     config,
-    words: words ?? generateWords(config.mode === 'words' ? config.amount : TIMED_BUFFER, config),
+    words: words ?? generateWords(config.mode === 'words' ? config.amount : TIMED_BUFFER, { ...config, ...wordOptions }),
+    wordOptions,
+    separators,
+    source,
     typed: [''],
     incorrect: 0,
     log: [],
@@ -46,7 +54,11 @@ export const timeLimit = (config) => (config.mode === 'time' ? config.amount * 1
 export const needsMoreWords = (state) =>
   state.config.mode === 'time' && state.words.length - state.typed.length < EXTEND_THRESHOLD;
 
-export const moreWords = (state) => generateWords(TIMED_BUFFER, state.config, state.words.at(-1));
+export const moreWords = (state) =>
+  generateWords(TIMED_BUFFER, { ...state.config, ...state.wordOptions }, state.words.at(-1));
+
+/** The key that ends word `index`: a space or a line break. */
+export const separatorKey = ({ separators }, index) => separators?.[index]?.[0] ?? ' ';
 
 export function countCorrect({ words, typed }) {
   let correct = 0;
@@ -79,7 +91,11 @@ function typeChar(state, char, now) {
   const current = state.typed[index];
   const isLastWord = index === state.words.length - 1;
 
-  if (char === ' ' && current === '') return state; // stray or doubled space
+  const separator = separatorKey(state, index);
+  const isBreak = char === ' ' || char === '\n';
+
+  if (isBreak && current === '') return state; // stray or doubled space
+  if (char === '\n' && separator !== '\n') return state; // Enter only ends lines
 
   let next = state.status === 'idle' ? { ...state, status: 'running', startedAt: now } : state;
 
@@ -89,10 +105,11 @@ function typeChar(state, char, now) {
   }
   next = record(next, char, now);
 
-  if (char === ' ') {
+  // A space where a line should end falls through and counts as a wrong character.
+  if (char === separator) {
     const skipped = current.length < word.length;
     const scored = skipped ? { ...next, incorrect: next.incorrect + 1 } : next;
-    if (isLastWord) return state.config.mode === 'words' ? finish(scored, now) : scored;
+    if (isLastWord) return state.config.mode === 'time' ? scored : finish(scored, now);
     return { ...scored, typed: [...scored.typed, ''] };
   }
 
@@ -104,7 +121,7 @@ function typeChar(state, char, now) {
     typed: replaceCurrent(next.typed, value),
     incorrect: next.incorrect + (wrong ? 1 : 0),
   };
-  const complete = state.config.mode === 'words' && isLastWord && value.length >= word.length;
+  const complete = state.config.mode !== 'time' && isLastWord && value.length >= word.length;
   return complete ? finish(updated, now) : updated;
 }
 

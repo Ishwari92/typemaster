@@ -7,11 +7,15 @@ function charClass(word, typed, index, status) {
   return undefined;
 }
 
-/** One word plus its trailing space. Memoized: only the active word re-renders. */
-function Word({ word, typed, status }) {
+/**
+ * One word plus the space or line break after it. Memoized: only the active
+ * word re-renders.
+ */
+function Word({ word, typed, status, separator = ' ' }) {
+  const endsLine = separator[0] === '\n';
   const atGap = status === 'active' && typed.length >= word.length;
   const hasExtras = typed.length > word.length;
-  return (
+  const text = (
     <span className="word">
       {[...word].map((char, i) => (
         <span
@@ -23,10 +27,22 @@ function Word({ word, typed, status }) {
         </span>
       ))}
       {/* Extra letters turn the gap red instead of widening the word. */}
-      <span className={hasExtras ? 'gap-wrong' : undefined} data-current={atGap ? '' : undefined}>
-        {' '}
+      <span
+        className={[hasExtras && 'gap-wrong', endsLine && 'line-end'].filter(Boolean).join(' ') || undefined}
+        data-current={atGap ? '' : undefined}
+      >
+        {endsLine ? '↵' : ' '}
       </span>
     </span>
+  );
+  if (!endsLine) return text;
+  return (
+    <>
+      {text}
+      <br />
+      {separator[1] === '\n' && <br />}
+      <span className="indent">{separator.replaceAll('\n', '')}</span>
+    </>
   );
 }
 

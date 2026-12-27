@@ -1,4 +1,6 @@
-import { BACKSPACE, DELETE_WORD, createTest, typingReducer } from '../core/typingEngine.js';
+import {
+  BACKSPACE, DELETE_WORD, createTest, separatorKey, typingReducer,
+} from '../core/typingEngine.js';
 
 /** Longer gaps count as a pause, not as time spent finding a key. */
 const MAX_GAP_MS = 2000;
@@ -11,11 +13,11 @@ const toAction = (input, now) => {
 };
 
 /** Rebuilds a test from its words and log. `onStep` sees the state before each input. */
-export function replayTest({ config, words, log }, onStep) {
+export function replayTest({ config, words, separators, log }, onStep) {
   return log.reduce((state, [ms, input]) => {
     onStep?.(state, ms, input);
     return typingReducer(state, toAction(input, ms));
-  }, createTest(config, words));
+  }, createTest(config, words, { separators }));
 }
 
 function add(stats, key, wrong, ms) {
@@ -41,17 +43,17 @@ function sampleWpm(log, durationMs) {
  * Condenses a finished test into the figures the analytics need.
  *
  * chars: { expected character: [attempts, errors, ms] }. An extra letter at the
- *        end of a word counts against the space that was expected there.
+ *        end of a word counts against the space or line break expected there.
  * words: { word: [attempts, errors, ms] }. An error is a word with at least one
  *        wrong key, even if corrected. A word cut off by the timer is left out.
  */
-export function analyzeTest({ config, words, log, startedAt, finishedAt }) {
+export function analyzeTest({ config, words, separators, log, startedAt, finishedAt }) {
   // No prototype, so a word such as "constructor" can be a key.
   const chars = Object.create(null);
   const visited = new Map();
   let previousMs = 0;
 
-  const final = replayTest({ config, words, log }, (state, ms, input) => {
+  const final = replayTest({ config, words, separators, log }, (state, ms, input) => {
     const index = state.typed.length - 1;
     const gap = Math.min(ms - previousMs, MAX_GAP_MS);
     previousMs = ms;
@@ -61,7 +63,7 @@ export function analyzeTest({ config, words, log, startedAt, finishedAt }) {
     visit.ms += gap;
     if (input === BACKSPACE || input === DELETE_WORD) return;
 
-    const expected = words[index][state.typed[index].length] ?? ' ';
+    const expected = words[index][state.typed[index].length] ?? separatorKey(state, index);
     const wrong = input !== expected;
     add(chars, expected, wrong, gap);
     if (wrong) visit.wrong = true;

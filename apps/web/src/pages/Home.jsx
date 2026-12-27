@@ -24,6 +24,8 @@ function QuickStart({ label, mode, amounts, unit, onStart }) {
   );
 }
 
+const TEXT_MODES = { quote: 'Quote', code: 'Code' };
+
 export default function Home({ history, config, onConfigChange }) {
   const { count, averageWpm, highestWpm, averageAccuracy } = summarize(history);
   const start = (mode, amount) => {
@@ -47,6 +49,20 @@ export default function Home({ history, config, onConfigChange }) {
       <div className="mt-14 max-w-xl">
         <QuickStart label="Seconds" mode="time" amounts={DURATIONS} unit="seconds" onStart={start} />
         <QuickStart label="Words" mode="words" amounts={WORD_COUNTS} unit="words" onStart={start} />
+        <div className="flex flex-wrap items-baseline gap-x-6 border-t border-line py-3">
+          <h2 className="w-24 text-muted">Text</h2>
+          {Object.entries(TEXT_MODES).map(([mode, label]) => (
+            <button
+              key={mode}
+              type="button"
+              aria-label={`Start a ${label.toLowerCase()} test`}
+              onClick={() => start(mode, config.amount)}
+              className="min-h-11 min-w-11 text-left text-xl font-medium transition-colors hover:text-accent"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );

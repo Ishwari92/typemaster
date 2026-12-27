@@ -74,13 +74,18 @@
   }
 }
 
-/* Typing area: fixed at three lines so nothing typed can move the page. */
+/* Typing area: a fixed number of lines so nothing typed can move the page. */
 .typing-window {
+  --lines: 3;
   --line-height: calc(var(--typing-size) * 1.7);
-  height: calc(var(--line-height) * 3);
+  height: calc(var(--line-height) * var(--lines));
   overflow: hidden;
   font: 400 var(--typing-size) / var(--line-height) var(--font-mono);
   font-variant-ligatures: none;
+}
+
+.typing-window-tall {
+  --lines: 7;
 }
 
 .typing-words {
@@ -91,7 +96,17 @@
 
 .word {
   display: inline-block;
+  max-width: 100%;
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+}
+
+.indent {
   white-space: pre;
+}
+
+.line-end {
+  opacity: 0.6;
 }
 
 .char-correct {

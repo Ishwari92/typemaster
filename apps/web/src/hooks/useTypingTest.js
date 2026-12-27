@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import {
-  analyzeTest, buildResult, calculateAccuracy, calculateWpm, countCorrect, createTest, moreWords, needsMoreWords, timeLimit, typingReducer,
+  analyzeTest, buildResult, calculateAccuracy, calculateWpm, countCorrect, moreWords, needsMoreWords, timeLimit, typingReducer,
 } from '@typemaster/engine';
+import { createTestFor } from '@typemaster/content';
 import { useTimer } from './useTimer.js';
 
 // WPM extrapolated from a fraction of a second is noise, so hold it at 0 briefly.
 const LIVE_WPM_DELAY_MS = 1000;
 
-export function useTypingTest(initialConfig) {
-  const [state, dispatch] = useReducer(typingReducer, initialConfig, (config) => createTest(config));
-  const { config, status, incorrect } = state;
+export function useTypingTest(initialConfig, initialText) {
+  const [state, dispatch] = useReducer(typingReducer, null, () =>
+    createTestFor(initialConfig, { customText: initialText }),
+  );
+  const { config, status, incorrect, source } = state;
   const limitMs = timeLimit(config);
 
   const elapsedMs = useTimer({
@@ -46,14 +49,20 @@ export function useTypingTest(initialConfig) {
   const backspace = useCallback(() => dispatch({ type: 'backspace', now: performance.now() }), []);
   const deleteWord = useCallback(() => dispatch({ type: 'deleteWord', now: performance.now() }), []);
   const restart = useCallback(
-    (nextConfig = config) => dispatch({ type: 'reset', test: createTest(nextConfig) }),
-    [config],
+    (nextConfig = config, customText = source?.text) =>
+      dispatch({
+        type: 'reset',
+        test: createTestFor(nextConfig, { customText, previousId: source?.id }),
+      }),
+    [config, source],
   );
 
   return {
     id: state.id,
     config,
+    source,
     words: state.words,
+    separators: state.separators,
     typed: state.typed,
     status,
     result,

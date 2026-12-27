@@ -11,6 +11,7 @@
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.0",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@typemaster/content": "*",
     "@typemaster/engine": "*",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",

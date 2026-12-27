@@ -1,0 +1,11 @@
+{
+  "name": "@typemaster/content",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": "./src/index.js",
+  "dependencies": {
+    "@typemaster/engine": "*"
+  }
+}
