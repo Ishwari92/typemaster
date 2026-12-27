@@ -1,5 +1,5 @@
 import HistoryTable from '../components/HistoryTable.jsx';
-import { isBetter } from '../utils/calculations.js';
+import { isBetter } from '@typemaster/engine';
 
 /** Placeholder: online rankings need a backend, so only local results are shown. */
 export default function Leaderboard({ history }) {

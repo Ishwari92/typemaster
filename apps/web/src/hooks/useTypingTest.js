@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
-import { buildResult, calculateAccuracy, calculateWpm } from '../utils/calculations.js';
 import {
-  countCorrect, createTest, moreWords, needsMoreWords, timeLimit, typingReducer,
-} from '../utils/typingEngine.js';
+  analyzeTest, buildResult, calculateAccuracy, calculateWpm, countCorrect, createTest, moreWords, needsMoreWords, timeLimit, typingReducer,
+} from '@typemaster/engine';
 import { useTimer } from './useTimer.js';
 
 // WPM extrapolated from a fraction of a second is noise, so hold it at 0 briefly.
@@ -35,16 +34,17 @@ export function useTypingTest(initialConfig) {
       correct,
       incorrect,
       elapsedMs: state.finishedAt - state.startedAt,
-      completedAt: Date.now(),
     });
   }, [status, state, config, correct, incorrect]);
+
+  const details = useMemo(() => (status === 'finished' ? analyzeTest(state) : null), [status, state]);
 
   const typeChar = useCallback(
     (char) => dispatch({ type: 'char', char, now: performance.now() }),
     [],
   );
-  const backspace = useCallback(() => dispatch({ type: 'backspace' }), []);
-  const deleteWord = useCallback(() => dispatch({ type: 'deleteWord' }), []);
+  const backspace = useCallback(() => dispatch({ type: 'backspace', now: performance.now() }), []);
+  const deleteWord = useCallback(() => dispatch({ type: 'deleteWord', now: performance.now() }), []);
   const restart = useCallback(
     (nextConfig = config) => dispatch({ type: 'reset', test: createTest(nextConfig) }),
     [config],
@@ -57,6 +57,7 @@ export function useTypingTest(initialConfig) {
     typed: state.typed,
     status,
     result,
+    details,
     live: {
       elapsedMs,
       remainingMs: limitMs === null ? null : limitMs - elapsedMs,

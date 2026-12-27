@@ -4,7 +4,8 @@ import Button from './Button.jsx';
 import ChartBoundary from './ChartBoundary.jsx';
 import HistoryTable from './HistoryTable.jsx';
 import { navigate } from '../hooks/useRoute.js';
-import { describeConfig, formatAccuracy, summarize } from '../utils/calculations.js';
+import { summarize } from '@typemaster/engine';
+import { describeConfig, formatAccuracy } from '../utils/format.js';
 
 // Recharts is the heaviest dependency, so it stays out of the typing bundle.
 const WpmChart = lazy(() => import('./WpmChart.jsx'));

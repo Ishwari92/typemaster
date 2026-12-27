@@ -1,14 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildResult, calculateAccuracy, calculateWpm, summarize,
-} from '../src/utils/calculations.js';
-import {
-  countCorrect, createTest, moreWords, needsMoreWords, typingReducer,
-} from '../src/utils/typingEngine.js';
-import { generateWords } from '../src/utils/wordGenerator.js';
-import { WORDS } from '../src/utils/words.js';
-import { sanitizeConfig, sanitizeHistory, sanitizeSettings } from '../src/utils/storage.js';
+  WORDS, buildResult, calculateAccuracy, calculateWpm, countCorrect, createTest, generateWords, moreWords, needsMoreWords, summarize, typingReducer,
+} from '../src/index.js';
 
 const words = (list) => createTest({ mode: 'words', amount: list.length }, list);
 const timed = (list, amount = 15) => createTest({ mode: 'time', amount }, list);
@@ -109,12 +103,8 @@ test('word generator', () => {
   assert.match(generateWords(1, { punctuation: true }, 'end.')[0], /^["(]?[A-Z]/);
 });
 
-test('summary and storage sanitizing', () => {
+test('summary', () => {
   assert.equal(summarize([]).averageWpm, 0);
   const s = summarize([{ wpm: 40, accuracy: 90 }, { wpm: 60, accuracy: 100 }]);
   assert.deepEqual([s.count, s.averageWpm, s.highestWpm, s.averageAccuracy], [2, 50, 60, 95]);
-  assert.deepEqual(sanitizeHistory([{ id: 'x' }, null, 4]), []);
-  assert.deepEqual(sanitizeHistory('junk'), []);
-  assert.equal(sanitizeSettings({ fontSize: 900, theme: 'pink' }).fontSize, 40);
-  assert.equal(sanitizeConfig({ mode: 'time', amount: 25 }).amount, 30);
 });

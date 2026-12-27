@@ -1,4 +1,4 @@
-import { formatAccuracy } from '../utils/calculations.js';
+import { formatAccuracy } from '../utils/format.js';
 
 function Stat({ label, value, highlight = false }) {
   return (

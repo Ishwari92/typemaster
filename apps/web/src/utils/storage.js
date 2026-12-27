@@ -85,19 +85,17 @@ export const saveSettings = (settings) => write(KEYS.settings, settings);
 export const loadConfig = () => sanitizeConfig(read(KEYS.config));
 export const saveConfig = (config) => write(KEYS.config, config);
 
-/** Oldest first. */
-export const loadHistory = () => sanitizeHistory(read(KEYS.history));
+/*
+ * Version 1 kept history here. It now lives in IndexedDB (see historyStore.js),
+ * which falls back to these functions when IndexedDB is unavailable.
+ */
+export const loadLegacyHistory = () => sanitizeHistory(read(KEYS.history));
+export const saveLegacyHistory = (history) => write(KEYS.history, history);
 
-/** Re-reads storage first, so results from another open tab aren't lost. */
-export function addResult(result) {
-  const history = loadHistory();
-  if (history.some((r) => r.id === result.id)) return history;
-  const next = [...history, result];
-  write(KEYS.history, next);
-  return next;
-}
-
-export function clearHistory() {
-  write(KEYS.history, []);
-  return [];
+export function removeLegacyHistory() {
+  try {
+    localStorage.removeItem(KEYS.history);
+  } catch {
+    // Storage is blocked, so there is nothing to remove.
+  }
 }

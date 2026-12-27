@@ -12,11 +12,10 @@ export function calculateAccuracy(correct, total) {
   return (correct / total) * 100;
 }
 
-export function buildResult({ id, config, correct, incorrect, elapsedMs, completedAt }) {
+export function buildResult({ id, config, correct, incorrect, elapsedMs }) {
   const total = correct + incorrect;
   return {
     id,
-    completedAt,
     config,
     correct,
     incorrect,
@@ -46,15 +45,4 @@ export function summarize(history) {
 /** Faster wins; equal speed is settled by accuracy. */
 export function isBetter(a, b) {
   return a.wpm > b.wpm || (a.wpm === b.wpm && a.accuracy > b.accuracy);
-}
-
-export const formatAccuracy = (value) => `${Number(value.toFixed(1))}%`;
-
-export function formatDuration(ms) {
-  return `${Number((ms / 1000).toFixed(1))}s`;
-}
-
-export function describeConfig({ mode, amount, punctuation, numbers }) {
-  const extras = [punctuation && 'punctuation', numbers && 'numbers'].filter(Boolean);
-  return [mode === 'time' ? `${amount} seconds` : `${amount} words`, ...extras].join(', ');
 }

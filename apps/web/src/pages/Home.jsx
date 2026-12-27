@@ -1,7 +1,8 @@
 import { Keyboard } from 'lucide-react';
 import Button from '../components/Button.jsx';
 import { navigate } from '../hooks/useRoute.js';
-import { formatAccuracy, summarize } from '../utils/calculations.js';
+import { summarize } from '@typemaster/engine';
+import { formatAccuracy } from '../utils/format.js';
 import { DURATIONS, WORD_COUNTS } from '../utils/storage.js';
 
 function QuickStart({ label, mode, amounts, unit, onStart }) {

@@ -3,25 +3,25 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "test": "node --test"
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
   },
-  "dependencies": {
-    "@fontsource-variable/figtree": "^6.0.0",
-    "@fontsource-variable/jetbrains-mono": "^6.0.1",
-    "lucide-react": "^1.96.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-is": "^19.3.1",
-    "recharts": "^3.11.3"
+  "scripts": {
+    "dev": "npm run dev -w @typemaster/web --",
+    "build": "npm run build -w @typemaster/web --",
+    "preview": "npm run preview -w @typemaster/web --",
+    "test": "node --test \"packages/*/tests/*.test.js\" \"apps/*/tests/*.test.js\"",
+    "lint": "eslint ."
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@vitejs/plugin-react": "^6.4.0",
-    "tailwindcss": "^4.3.5",
-    "vite": "^8.4.6"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "fake-indexeddb": "^6.2.9",
+    "globals": "^17.15.1"
   }
 }

@@ -1,4 +1,4 @@
-import { describeConfig, formatAccuracy } from './calculations.js';
+import { describeConfig, formatAccuracy } from './format.js';
 
 const shareText = (result) =>
   `I typed ${Math.round(result.wpm)} WPM with ${formatAccuracy(result.accuracy)} accuracy on TypeMaster (${describeConfig(result.config)}).`;

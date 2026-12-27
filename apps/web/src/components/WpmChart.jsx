@@ -1,7 +1,7 @@
 import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
-import { describeConfig, formatAccuracy } from '../utils/calculations.js';
+import { describeConfig, formatAccuracy } from '../utils/format.js';
 
 const MAX_POINTS = 50;
 const AXIS_TICK = { fill: 'var(--muted)', fontSize: 12 };

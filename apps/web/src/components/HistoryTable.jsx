@@ -1,4 +1,4 @@
-import { describeConfig, formatAccuracy } from '../utils/calculations.js';
+import { describeConfig, formatAccuracy } from '../utils/format.js';
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 

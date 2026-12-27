@@ -1,16 +1,25 @@
 # TypeMaster
 
-A minimalist typing speed test built with React, Vite and Tailwind CSS. Results and settings are kept in the browser's LocalStorage.
+A minimalist typing speed test built with React, Vite and Tailwind CSS. Results are kept in the browser's IndexedDB, settings in LocalStorage.
 
 ```
 npm install
 npm run dev      # development server
 npm test         # unit tests for scoring, timing, word generation and storage
-npm run build    # production build in dist/
+npm run lint     # code checks
+npm run build    # production build in apps/web/dist/
 npm run preview  # serve the production build
 ```
 
 Requires Node 22.12 or newer.
+
+## Layout
+
+- `apps/web`: the React app.
+- `packages/engine`: typing rules, scoring, word generation and keystroke analysis. It has no dependencies and doesn't touch the browser, so a server can reuse it. Lint and tests enforce this.
+- `docs/PLATFORM_PLAN.md`: architecture and roadmap.
+
+Run every command from the project root.
 
 ## Scoring
 

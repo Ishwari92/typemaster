@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChartLine, RotateCcw, Share2 } from 'lucide-react';
 import Button from './Button.jsx';
 import { navigate } from '../hooks/useRoute.js';
-import { describeConfig, formatAccuracy, formatDuration } from '../utils/calculations.js';
+import { describeConfig, formatAccuracy, formatDuration } from '../utils/format.js';
 import { shareResult } from '../utils/share.js';
 
 const SHARE_MESSAGES = {

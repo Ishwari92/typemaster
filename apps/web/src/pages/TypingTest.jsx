@@ -15,7 +15,7 @@ const Key = ({ children }) => (
 /** `paused` is true while a dialog covers the page. */
 export default function TypingTest({ config, onConfigChange, settings, history, onComplete, paused }) {
   const test = useTypingTest(config);
-  const { id, status, result, live, restart } = test;
+  const { id, status, result, details, live, restart } = test;
   const inputRef = useRef(null);
   const restartRef = useRef(null);
   const [active, setActive] = useState(true);
@@ -35,8 +35,8 @@ export default function TypingTest({ config, onConfigChange, settings, history, 
   }, [paused]);
 
   useEffect(() => {
-    if (result && result.total > 0) onComplete(result);
-  }, [result, onComplete]);
+    if (result && result.total > 0) onComplete({ ...result, completedAt: Date.now() }, details);
+  }, [result, details, onComplete]);
 
   const handleKeyDown = useEffectEvent((event) => {
     if (paused || status === 'finished') return;
