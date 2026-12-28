@@ -67,6 +67,12 @@ export default function Home({ history, onStart }) {
             </button>
           ))}
         </div>
+        <div className="flex flex-wrap items-baseline gap-x-6 border-t border-line py-3">
+          <h2 className="w-24 text-muted">Game</h2>
+          <a href="/bubble-typing-game" className="flex min-h-11 items-center text-xl font-medium transition-colors hover:text-accent">
+            Pop bubbles
+          </a>
+        </div>
       </div>
     </section>
     <section className="mt-16">

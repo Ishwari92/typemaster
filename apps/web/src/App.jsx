@@ -19,7 +19,7 @@ import { usePwa } from './hooks/usePwa.js';
 import { useSettings } from './hooks/useSettings.js';
 import { useHistory } from './hooks/useHistory.js';
 import { pageAt } from './site/pages.js';
-import { usePath } from './site/router.js';
+import { contentOf, usePath } from './site/router.js';
 import { trackConfigChange, trackThemeChanged, useAnalyticsConsent } from './utils/analytics.js';
 import { loadConfig, saveConfig } from './utils/storage.js';
 import { THEMES } from './utils/themes.js';
@@ -85,6 +85,7 @@ export default function App() {
           <TypingTest config={config} onConfigChange={changeConfig} {...testProps} />
         )}
         {route === 'landing' && <Landing key={path} path={path} {...testProps} />}
+        {route === 'game' && contentOf(path)}
         {route === 'article' && <Article path={path} />}
         {route === 'learn' && <Learn />}
         {route === 'privacy' && <Privacy />}

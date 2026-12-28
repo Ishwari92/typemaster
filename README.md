@@ -6,6 +6,7 @@ A minimalist typing speed test that runs in the browser, with no account needed.
 - English, Spanish, French and German, at four levels of difficulty
 - WPM, raw WPM, accuracy and consistency, with trends, personal bests and your most-missed keys
 - Levels, badges and unlockable themes
+- A bubble typing game with rising speed
 - Works offline and can be installed as an app
 - Guides and tests for specific goals, readable by search engines without JavaScript
 
@@ -76,6 +77,10 @@ When you change an article in a meaningful way, set `updated`. The build (`apps/
 - **XP** = (correct / 5) × accuracy² × difficulty (Easy 0.8, Medium 1, Hard 1.25, Expert 1.5, code 1.25), up to 3,000 a day. Level n needs 100 × n^1.5 XP.
 - Both are worked out from the saved history each time, so clearing the history resets them.
 - Themes are listed in `apps/web/src/utils/themes.js`, with their colours in `index.css`.
+
+## Bubble game
+
+The rules are in `packages/engine/src/game/bubbles.js`, the page in `apps/web/src/components/game/`. Three missed bubbles end the game. A word is worth 10 points a letter, times 1 to 5 depending on the streak, and every 10 bubbles raise the speed. Games don't count towards statistics or levels, because waiting for bubbles would distort WPM averages. The best score for each language and difficulty is saved.
 
 ## Offline use
 

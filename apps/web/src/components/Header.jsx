@@ -1,4 +1,4 @@
-import { BookOpen, ChartLine, House, Keyboard, Settings as SettingsIcon, Trophy } from 'lucide-react';
+import { BookOpen, ChartLine, Gamepad2, House, Keyboard, Settings as SettingsIcon, Trophy } from 'lucide-react';
 import ThemeToggle from './ThemeToggle.jsx';
 
 const LINKS = [
@@ -6,8 +6,9 @@ const LINKS = [
   { path: '/test', label: 'Typing Test', icon: Keyboard },
   { path: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { path: '/statistics', label: 'Statistics', icon: ChartLine },
-  // Phones have no room for a fifth link; there it is in the footer.
-  { path: '/learn', label: 'Learn', icon: BookOpen, className: 'max-sm:hidden' },
+  // Phones have no room for more. There these are on the home page and in the footer.
+  { path: '/bubble-typing-game', label: 'Game', icon: Gamepad2, className: 'max-md:hidden' },
+  { path: '/learn', label: 'Learn', icon: BookOpen, className: 'max-md:hidden' },
 ];
 
 export default function Header({ path, level, theme, onThemeChange, onOpenSettings }) {

@@ -3,6 +3,7 @@ import {
   CODE_LANGUAGES, DIFFICULTIES, LANGUAGES, QUOTE_LENGTHS, quoteLengthsFor,
 } from '@typemaster/content';
 import Option from './Option.jsx';
+import Select from './Select.jsx';
 import { DURATIONS, WORD_COUNTS } from '../utils/storage.js';
 
 const TEXT_MODES = { quote: 'Quote', code: 'Code', custom: 'Custom' };
@@ -30,26 +31,6 @@ function AmountGroup({ label, mode, amounts, unit, config, onChange }) {
         </Option>
       ))}
     </Group>
-  );
-}
-
-/** `options` maps values to labels. */
-function Select({ label, value, options, onChange }) {
-  return (
-    <label className="flex min-h-10 items-center gap-2 text-sm">
-      <span className="text-text">{label}</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="min-h-10 cursor-pointer rounded-md bg-bg font-medium text-accent"
-      >
-        {Object.entries(options).map(([key, name]) => (
-          <option key={key} value={key} className="text-text">
-            {name}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }
 

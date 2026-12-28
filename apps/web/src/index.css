@@ -344,6 +344,62 @@
   animation: blink 1.1s ease-in-out infinite;
 }
 
+/* The bubble game. Positions are shares of the field, so it can be any size. */
+.bubble-field {
+  position: relative;
+  height: clamp(17rem, 58svh, 34rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  container-type: size;
+}
+
+/* Leaves room for the on-screen keyboard. */
+@media (width < 40rem) {
+  .bubble-field {
+    height: clamp(15rem, 42svh, 24rem);
+  }
+}
+
+.bubble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: calc(var(--letters) * 1ch + 2.25rem);
+  min-width: 4.25rem;
+  aspect-ratio: 1;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, color-mix(in oklab, var(--text) 22%, transparent), transparent 38%), var(--raised);
+  font: 500 1rem / 1 var(--font-mono);
+  transform: translate(calc(var(--x) * (100cqw - 100%)), calc(var(--y) * 100cqh));
+}
+
+.bubble[data-target] {
+  z-index: 1;
+  border-color: var(--accent);
+}
+
+.bubble[data-late] {
+  border-color: var(--wrong);
+}
+
+.bubble-burst {
+  border-color: var(--correct);
+  background: none;
+  color: var(--correct);
+  animation: burst 350ms ease-out both;
+}
+
+@keyframes burst {
+  to {
+    opacity: 0;
+    scale: 1.35;
+  }
+}
+
 /* One hue, from faint to strong with the number of tests. */
 .calendar-day {
   aspect-ratio: 1;

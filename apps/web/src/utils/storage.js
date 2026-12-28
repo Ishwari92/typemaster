@@ -9,6 +9,7 @@ const KEYS = {
   history: 'typemaster:history',
   config: 'typemaster:config',
   customText: 'typemaster:customText',
+  bubbles: 'typemaster:bubbles',
 };
 
 export const DURATIONS = [15, 30, 60, 120, 300];
@@ -109,6 +110,18 @@ export function loadCustomText() {
   return typeof text === 'string' ? text.slice(0, MAX_TEXT_LENGTH) : '';
 }
 export const saveCustomText = (text) => write(KEYS.customText, text);
+
+/** The bubble game's setup, and the best score for each language and difficulty. */
+export function loadBubbles() {
+  const raw = read(KEYS.bubbles) ?? {};
+  const best = Object.entries(raw.best ?? {}).filter(([, score]) => Number.isFinite(score));
+  return {
+    language: oneOf(raw.language, Object.keys(LANGUAGES), 'en'),
+    difficulty: oneOf(raw.difficulty, Object.keys(DIFFICULTIES), 'easy'),
+    best: Object.fromEntries(best),
+  };
+}
+export const saveBubbles = (bubbles) => write(KEYS.bubbles, bubbles);
 
 /** Custom mode without its text would leave nothing to type. */
 export function loadConfig() {
