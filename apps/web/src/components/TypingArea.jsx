@@ -94,6 +94,9 @@ export default function TypingArea({
     }
   };
 
+  // The words are random, so pages written at build time leave the space empty.
+  const shown = import.meta.env.SSR ? [] : words;
+
   // Keep the active line second of the three visible ones.
   const scrollY = Math.max(0, position.y - position.line);
 
@@ -123,7 +126,7 @@ export default function TypingArea({
         className="pointer-events-none absolute inset-0 opacity-0"
         style={{ fontSize: 16 }}
       />
-      <p id="passage" className="sr-only">{words.join(' ')}</p>
+      <p id="passage" className="sr-only">{shown.join(' ')}</p>
       <div
         className={`typing-window ${separators?.some((s) => s[0] === '\n') ? 'typing-window-tall' : ''} cursor-text transition-opacity duration-200 ${active ? '' : 'opacity-25'}`}
         style={{ '--typing-size': `${fontSize}px` }}
@@ -139,7 +142,7 @@ export default function TypingArea({
             className={`caret caret-${caret} ${status === 'idle' ? 'caret-idle' : ''}`}
             style={{ transform: `translate(${position.x}px, ${position.y}px)` }}
           />
-          {words.map((word, i) => {
+          {shown.map((word, i) => {
             const wordStatus = i < wordIndex ? 'past' : i === wordIndex ? 'active' : 'future';
             const isLast = i === words.length - 1;
             return (

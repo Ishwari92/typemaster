@@ -5,6 +5,19 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Pages are files such as learn.html, served at /learn by the rules the build
+# writes to _redirects. Without this, Netlify could add a slash to addresses.
+[build.processing.html]
+  pretty_urls = false
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
 # File names in assets change with their content, so they can be kept for good.
 [[headers]]
   for = "/assets/*"

@@ -1,22 +1,32 @@
 import { summarizeProgression } from '@typemaster/engine';
 import { useCallback, useMemo, useState } from 'react';
+import ConsentNotice from './components/ConsentNotice.jsx';
+import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import Settings from './components/Settings.jsx';
 import Statistics from './components/Statistics.jsx';
 import UpdateNotice from './components/UpdateNotice.jsx';
+import Article from './pages/Article.jsx';
 import Home from './pages/Home.jsx';
+import Landing from './pages/Landing.jsx';
 import Leaderboard from './pages/Leaderboard.jsx';
+import Learn from './pages/Learn.jsx';
 import Level from './pages/Level.jsx';
+import NotFound from './pages/NotFound.jsx';
+import Privacy from './pages/Privacy.jsx';
 import TypingTest from './pages/TypingTest.jsx';
 import { usePwa } from './hooks/usePwa.js';
-import { useRoute } from './hooks/useRoute.js';
 import { useSettings } from './hooks/useSettings.js';
 import { useHistory } from './hooks/useHistory.js';
+import { pageAt } from './site/pages.js';
+import { usePath } from './site/router.js';
+import { trackConfigChange, trackThemeChanged, useAnalyticsConsent } from './utils/analytics.js';
 import { loadConfig, saveConfig } from './utils/storage.js';
 import { THEMES } from './utils/themes.js';
 
 export default function App() {
-  const route = useRoute();
+  const path = usePath();
+  const route = pageAt(path).name;
   const [settings, updateSetting] = useSettings();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [config, setConfig] = useState(loadConfig);
@@ -24,12 +34,18 @@ export default function App() {
   const { updateReady } = usePwa();
   const progression = useMemo(() => history && summarizeProgression(history), [history]);
   const level = progression?.level ?? null;
-  const setTheme = (theme) => updateSetting('theme', theme);
+  const consent = useAnalyticsConsent();
+
+  const changeSetting = (key, value) => {
+    updateSetting(key, value);
+    if (key === 'theme' && value !== settings.theme) trackThemeChanged(value);
+  };
+  const setTheme = (theme) => changeSetting('theme', theme);
 
   // Levels come from the history, so without it the unlocked themes go too.
   const clearProgress = () => {
     clearHistory();
-    setTheme(THEMES[settings.theme].base);
+    updateSetting('theme', THEMES[settings.theme].base);
   };
 
   const changeConfig = useCallback((next) => {
@@ -37,27 +53,42 @@ export default function App() {
     saveConfig(next);
   }, []);
 
+  // These pages are empty until the history has loaded. A footer shown before would jump.
+  const waiting = !history && ['leaderboard', 'statistics', 'level'].includes(route);
+  const testProps = {
+    settings,
+    history: history ?? [],
+    onComplete: addResult,
+    paused: settingsOpen,
+  };
+
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col px-5 sm:px-8">
       <Header
-        route={route}
+        path={path}
         level={level}
         theme={settings.theme}
         onThemeChange={setTheme}
         onOpenSettings={() => setSettingsOpen(true)}
       />
       <main className="flex flex-1 flex-col py-8 sm:py-12">
-        {route === 'home' && history && <Home history={history} config={config} onConfigChange={changeConfig} />}
-        {route === 'test' && (
-          <TypingTest
-            config={config}
-            onConfigChange={changeConfig}
-            settings={settings}
+        {route === 'home' && (
+          <Home
             history={history ?? []}
-            onComplete={addResult}
-            paused={settingsOpen}
+            onStart={(change) => {
+              trackConfigChange(config, { ...config, ...change });
+              changeConfig({ ...config, ...change });
+            }}
           />
         )}
+        {route === 'test' && (
+          <TypingTest config={config} onConfigChange={changeConfig} {...testProps} />
+        )}
+        {route === 'landing' && <Landing key={path} path={path} {...testProps} />}
+        {route === 'article' && <Article path={path} />}
+        {route === 'learn' && <Learn />}
+        {route === 'privacy' && <Privacy />}
+        {route === 'notFound' && <NotFound />}
         {route === 'leaderboard' && history && <Leaderboard history={history} />}
         {route === 'statistics' && history && (
           <Statistics history={history} onClear={clearProgress} />
@@ -66,12 +97,14 @@ export default function App() {
           <Level history={history} progression={progression} theme={settings.theme} onThemeChange={setTheme} />
         )}
       </main>
+      {route !== 'test' && !waiting && <Footer />}
       {updateReady && route !== 'test' && <UpdateNotice />}
+      {consent === 'unasked' && route !== 'test' && <ConsentNotice />}
       <Settings
         open={settingsOpen}
         settings={settings}
         level={level ?? 1}
-        onChange={updateSetting}
+        onChange={changeSetting}
         onClose={() => setSettingsOpen(false)}
       />
     </div>

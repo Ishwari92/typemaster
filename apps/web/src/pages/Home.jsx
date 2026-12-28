@@ -1,6 +1,8 @@
 import { Keyboard } from 'lucide-react';
 import Button from '../components/Button.jsx';
-import { navigate } from '../hooks/useRoute.js';
+import PageLinks from '../components/PageLinks.jsx';
+import { ARTICLE_PATHS, LANDING_PATHS } from '../site/pages.js';
+import { navigate } from '../site/router.js';
 import { summarize } from '@typemaster/engine';
 import { formatAccuracy } from '../utils/format.js';
 import { DURATIONS, WORD_COUNTS } from '../utils/storage.js';
@@ -26,15 +28,17 @@ function QuickStart({ label, mode, amounts, unit, onStart }) {
 
 const TEXT_MODES = { quote: 'Quote', code: 'Code' };
 
-export default function Home({ history, config, onConfigChange }) {
+export default function Home({ history, onStart }) {
   const { count, averageWpm, highestWpm, averageAccuracy } = summarize(history);
-  const start = (mode, amount) => {
-    onConfigChange({ ...config, mode, amount });
-    navigate('test');
+  const start = (change) => {
+    onStart(change);
+    navigate('/test');
   };
+  const startAmount = (mode, amount) => start({ mode, amount });
 
   return (
-    <section className="my-auto animate-rise">
+    <>
+    <section className="flex min-h-[calc(100svh-11rem)] animate-rise flex-col items-start justify-center">
       <h1 className="text-5xl font-bold tracking-tight text-balance sm:text-7xl">
         How fast do you type?
       </h1>
@@ -43,12 +47,12 @@ export default function Home({ history, config, onConfigChange }) {
           ? `Your best is ${Math.round(highestWpm)} WPM. You average ${Math.round(averageWpm)} WPM at ${formatAccuracy(averageAccuracy)} accuracy.`
           : 'The clock starts on your first keystroke. Results stay on this device.'}
       </p>
-      <Button variant="primary" icon={Keyboard} className="mt-8" onClick={() => navigate('test')}>
+      <Button variant="primary" icon={Keyboard} className="mt-8" onClick={() => navigate('/test')}>
         Start typing test
       </Button>
-      <div className="mt-14 max-w-xl">
-        <QuickStart label="Seconds" mode="time" amounts={DURATIONS} unit="seconds" onStart={start} />
-        <QuickStart label="Words" mode="words" amounts={WORD_COUNTS} unit="words" onStart={start} />
+      <div className="mt-14 w-full max-w-xl">
+        <QuickStart label="Seconds" mode="time" amounts={DURATIONS} unit="seconds" onStart={startAmount} />
+        <QuickStart label="Words" mode="words" amounts={WORD_COUNTS} unit="words" onStart={startAmount} />
         <div className="flex flex-wrap items-baseline gap-x-6 border-t border-line py-3">
           <h2 className="w-24 text-muted">Text</h2>
           {Object.entries(TEXT_MODES).map(([mode, label]) => (
@@ -56,7 +60,7 @@ export default function Home({ history, config, onConfigChange }) {
               key={mode}
               type="button"
               aria-label={`Start a ${label.toLowerCase()} test`}
-              onClick={() => start(mode, config.amount)}
+              onClick={() => start({ mode })}
               className="min-h-11 min-w-11 text-left text-xl font-medium transition-colors hover:text-accent"
             >
               {label}
@@ -65,5 +69,17 @@ export default function Home({ history, config, onConfigChange }) {
         </div>
       </div>
     </section>
+    <section className="mt-16">
+      <h2 className="text-2xl font-bold tracking-tight">Find the right test</h2>
+      <p className="mt-2 mb-6 max-w-prose text-muted">
+        Each one is set up for a different goal, and every result counts towards your statistics.
+      </p>
+      <PageLinks paths={LANDING_PATHS} />
+    </section>
+    <section className="mt-16">
+      <h2 className="mb-6 text-2xl font-bold tracking-tight">Learn to type better</h2>
+      <PageLinks paths={ARTICLE_PATHS} />
+    </section>
+    </>
   );
 }

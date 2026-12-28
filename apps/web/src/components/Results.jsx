@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ChartLine, RotateCcw, Share2 } from 'lucide-react';
 import Button from './Button.jsx';
 import Source from './Source.jsx';
-import { navigate } from '../hooks/useRoute.js';
+import { navigate } from '../site/router.js';
+import { trackResultShared } from '../utils/analytics.js';
 import { describeConfig, formatAccuracy, formatDuration } from '../utils/format.js';
 import { shareResult } from '../utils/share.js';
 
@@ -43,9 +44,9 @@ function Gained({ gained }) {
   return (
     <p className="mt-6 flex animate-rise flex-wrap gap-x-6 gap-y-1">
       <span>{capped ? `+${xp} XP, today's maximum reached` : `+${xp} XP`}</span>
-      {level && <a href="#/level" className="font-semibold text-accent hover:underline">You reached level {level}</a>}
+      {level && <a href="/level" className="font-semibold text-accent hover:underline">You reached level {level}</a>}
       {badges.length > 0 && (
-        <a href="#/level" className="font-semibold text-accent hover:underline">
+        <a href="/level" className="font-semibold text-accent hover:underline">
           New {badges.length === 1 ? 'badge' : 'badges'}: {badges.map((b) => b.name).join(', ')}
         </a>
       )}
@@ -53,7 +54,7 @@ function Gained({ gained }) {
   );
 }
 
-export default function Results({ result, source, best, gained, onRestart }) {
+export default function Results({ result, source, best, gained, onRestart, heading: Heading = 'h1' }) {
   const headingRef = useRef(null);
   const [message, setMessage] = useState('');
 
@@ -61,14 +62,18 @@ export default function Results({ result, source, best, gained, onRestart }) {
   // must not trigger anything. Tab then lands on Restart, so Tab + Enter works.
   useEffect(() => headingRef.current?.focus({ preventScroll: true }), []);
 
-  const share = async () => setMessage(SHARE_MESSAGES[await shareResult(result)]);
+  const share = async () => {
+    const outcome = await shareResult(result);
+    setMessage(SHARE_MESSAGES[outcome]);
+    if (outcome === 'shared' || outcome === 'copied') trackResultShared(outcome);
+  };
 
   return (
     <section aria-labelledby="results-title" className="my-auto">
-      <h1 id="results-title" ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
+      <Heading id="results-title" ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
         {HEADINGS[best] ?? 'Test complete'}
         <span className="ml-3 font-normal text-muted">{describeConfig(result.config)}</span>
-      </h1>
+      </Heading>
 
       <dl className="mt-6 flex animate-rise flex-wrap gap-x-16 gap-y-4">
         <Headline label="WPM" value={Math.round(result.wpm)} accent />
@@ -94,7 +99,7 @@ export default function Results({ result, source, best, gained, onRestart }) {
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
         <Button variant="primary" icon={RotateCcw} onClick={onRestart}>Restart test</Button>
         <Button icon={Share2} onClick={share}>Share results</Button>
-        <Button icon={ChartLine} onClick={() => navigate('statistics')}>View statistics</Button>
+        <Button icon={ChartLine} onClick={() => navigate('/statistics')}>View statistics</Button>
       </div>
       <p role="status" className="mt-4 min-h-6 text-sm text-muted">{message}</p>
     </section>

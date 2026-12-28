@@ -6,7 +6,7 @@ import PersonalBests from './analytics/PersonalBests.jsx';
 import PracticeCalendar from './analytics/PracticeCalendar.jsx';
 import Progress from './analytics/Progress.jsx';
 import WeakSpots from './analytics/WeakSpots.jsx';
-import { navigate } from '../hooks/useRoute.js';
+import { navigate } from '../site/router.js';
 import { averageOf, summarize } from '@typemaster/engine';
 import { describeConfig, formatAccuracy, formatPracticeTime } from '../utils/format.js';
 
@@ -47,7 +47,7 @@ export default function Statistics({ history, onClear }) {
         <p className="mt-3 text-muted">
           Finish a typing test and your speed, accuracy and progress will show up here.
         </p>
-        <Button variant="primary" icon={Keyboard} className="mt-6" onClick={() => navigate('test')}>
+        <Button variant="primary" icon={Keyboard} className="mt-6" onClick={() => navigate('/test')}>
           Start typing test
         </Button>
       </section>

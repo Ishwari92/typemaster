@@ -11,13 +11,16 @@ import { progressFrom, testKind } from '@typemaster/engine';
 import { useTypingTest } from '../hooks/useTypingTest.js';
 import { loadCustomText, saveCustomText } from '../utils/storage.js';
 import { playKeySound } from '../utils/sound.js';
+import {
+  trackConfigChange, trackTestCompleted, trackTestRestarted, trackTestStarted,
+} from '../utils/analytics.js';
 
 const Key = ({ children }) => (
   <kbd className="rounded border border-line px-1.5 py-0.5 font-mono text-xs text-text">{children}</kbd>
 );
 
-/** `paused` is true while the settings dialog covers the page. */
-export default function TypingTest({ config, onConfigChange, settings, history, onComplete, paused: covered }) {
+/** `paused` is true while the settings dialog covers the page; `embedded`, when the page has its own heading and introduction. */
+export default function TypingTest({ embedded = false, config, onConfigChange, settings, history, onComplete, paused: covered }) {
   const [customText, setCustomText] = useState(loadCustomText);
   const [editing, setEditing] = useState(false);
   const paused = covered || editing;
@@ -42,6 +45,14 @@ export default function TypingTest({ config, onConfigChange, settings, history, 
   }, [paused]);
 
   useEffect(() => {
+    if (running) trackTestStarted(id, test.config);
+  }, [running, id, test.config]);
+
+  useEffect(() => {
+    if (result && result.total > 0) trackTestCompleted(result);
+  }, [result]);
+
+  useEffect(() => {
     if (result && result.total > 0) onComplete({ ...result, completedAt: Date.now() }, details);
   }, [result, details, onComplete]);
 
@@ -49,7 +60,7 @@ export default function TypingTest({ config, onConfigChange, settings, history, 
   const gained = useMemo(() => (result ? progressFrom(history, result.id) : null), [result, history]);
 
   const handleKeyDown = useEffectEvent((event) => {
-    if (paused || status === 'finished') return;
+    if (paused || status === 'finished' || !visibleRef.current) return;
     const focused = document.activeElement;
     const typing = focused === inputRef.current;
 
@@ -69,11 +80,35 @@ export default function TypingTest({ config, onConfigChange, settings, history, 
     return () => window.removeEventListener('keydown', listener);
   }, []);
 
+  // On a page with more below the test, keys pressed while reading must not start it.
+  const areaRef = useRef(null);
+  const visibleRef = useRef(true);
+  useEffect(() => {
+    const area = areaRef.current;
+    if (!area) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      visibleRef.current = entry.isIntersecting;
+      if (!entry.isIntersecting && status === 'idle') inputRef.current?.blur();
+    });
+    observer.observe(area);
+    return () => {
+      observer.disconnect();
+      visibleRef.current = true;
+    };
+  }, [status]);
+
+  const restartByHand = () => {
+    if (running) trackTestRestarted(id, test.config, 'running');
+    if (result) trackTestRestarted(id, result.config, 'results');
+    restart();
+  };
+
   const changeConfig = (next) => {
     if (next.mode === 'custom' && !customText) {
       setEditing(true); // nothing to type yet
       return;
     }
+    trackConfigChange(test.config, next);
     onConfigChange(next);
     restart(next, customText);
   };
@@ -83,30 +118,34 @@ export default function TypingTest({ config, onConfigChange, settings, history, 
     setCustomText(text);
     saveCustomText(text);
     setEditing(false);
+    trackConfigChange(test.config, next);
     onConfigChange(next);
     restart(next, text);
   };
+
+  const Heading = embedded ? 'h2' : 'h1';
 
   if (result) {
     const earlier = history.filter((r) => r.id !== result.id);
     const beats = (others) => others.length > 0 && others.every((r) => result.wpm > r.wpm);
     const sameKind = earlier.filter((r) => testKind(r.config) === testKind(result.config));
     const best = beats(earlier) ? 'overall' : beats(sameKind) ? 'kind' : null;
-    return <Results result={result} source={source} best={best} gained={gained} onRestart={() => restart()} />;
+    return <Results result={result} source={source} best={best} gained={gained} onRestart={restartByHand} heading={Heading} />;
   }
+
+  const options = (
+    <div className={`transition-opacity duration-300 focus-within:opacity-100 hover:opacity-100 ${running ? 'opacity-30 max-sm:hidden' : ''}`}>
+      <TimerSelector config={test.config} onChange={changeConfig} onEditText={() => setEditing(true)} />
+    </div>
+  );
 
   return (
     <section className="flex flex-col gap-8 sm:my-auto sm:gap-10">
-      <h1 className="sr-only">Typing test</h1>
-      <div className={`transition-opacity duration-300 focus-within:opacity-100 hover:opacity-100 ${running ? 'opacity-30 max-sm:hidden' : ''}`}>
-        <TimerSelector
-          config={test.config}
-          onChange={changeConfig}
-          onEditText={() => setEditing(true)}
-        />
-      </div>
+      {!embedded && <h1 className="sr-only">Typing test</h1>}
+      {!embedded && options}
       <TypingStats live={live} showWpm={settings.showWpm} showAccuracy={settings.showAccuracy} />
       <div
+        ref={areaRef}
         className="flex flex-col gap-8"
         onFocus={() => setActive(true)}
         onBlur={(event) => {
@@ -123,12 +162,13 @@ export default function TypingTest({ config, onConfigChange, settings, history, 
         />
         <Source source={source} />
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Button ref={restartRef} icon={RotateCcw} onClick={() => restart()}>Restart</Button>
+          <Button ref={restartRef} icon={RotateCcw} onClick={restartByHand}>Restart</Button>
           <p className="hidden text-sm text-muted sm:block">
             <Key>Tab</Key> then <Key>Enter</Key> to restart
           </p>
         </div>
       </div>
+      {embedded && options}
       <CustomTextDialog
         open={editing}
         initialText={customText}

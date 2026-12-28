@@ -3,7 +3,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 export default [
-  { ignores: ['**/dist/', '**/node_modules/'] },
+  { ignores: ['**/dist/', '**/.static/', '**/node_modules/'] },
   js.configs.recommended,
   {
     languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
@@ -18,7 +18,7 @@ export default [
     languageOptions: { globals: { ...globals.serviceworker, __FILES__: 'readonly' } },
   },
   {
-    files: ['**/tests/**/*.js', '**/*.config.js', 'apps/web/scripts/*.js', 'apps/web/pwa/plugin.js'],
+    files: ['**/tests/**/*.js', '**/*.config.js', 'apps/web/scripts/*.js', 'apps/web/pwa/build.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {

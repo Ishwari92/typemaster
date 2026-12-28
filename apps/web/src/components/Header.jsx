@@ -1,17 +1,19 @@
-import { ChartLine, House, Keyboard, Settings as SettingsIcon, Trophy } from 'lucide-react';
+import { BookOpen, ChartLine, House, Keyboard, Settings as SettingsIcon, Trophy } from 'lucide-react';
 import ThemeToggle from './ThemeToggle.jsx';
 
 const LINKS = [
-  { route: 'home', label: 'Home', icon: House },
-  { route: 'test', label: 'Typing Test', icon: Keyboard },
-  { route: 'leaderboard', label: 'Leaderboard', icon: Trophy },
-  { route: 'statistics', label: 'Statistics', icon: ChartLine },
+  { path: '/', label: 'Home', icon: House },
+  { path: '/test', label: 'Typing Test', icon: Keyboard },
+  { path: '/leaderboard', label: 'Leaderboard', icon: Trophy },
+  { path: '/statistics', label: 'Statistics', icon: ChartLine },
+  // Phones have no room for a fifth link; there it is in the footer.
+  { path: '/learn', label: 'Learn', icon: BookOpen, className: 'max-sm:hidden' },
 ];
 
-export default function Header({ route, level, theme, onThemeChange, onOpenSettings }) {
+export default function Header({ path, level, theme, onThemeChange, onOpenSettings }) {
   return (
     <header className="flex flex-wrap items-center gap-x-8 pt-4 sm:pt-6">
-      <a href="#/home" className="flex items-center gap-1 text-xl font-bold tracking-tight">
+      <a href="/" className="flex items-center gap-1 text-xl font-bold tracking-tight">
         TypeMaster
         <span className="h-5 w-1 rounded-[1px] bg-accent" aria-hidden="true" />
       </a>
@@ -19,13 +21,13 @@ export default function Header({ route, level, theme, onThemeChange, onOpenSetti
         aria-label="Main"
         className="order-last flex w-full justify-between sm:order-none sm:w-auto sm:flex-1 sm:justify-start sm:gap-1"
       >
-        {LINKS.map(({ route: target, label, icon: Icon }) => (
+        {LINKS.map(({ path: target, label, icon: Icon, className = '' }) => (
           <a
             key={target}
-            href={`#/${target}`}
-            aria-current={route === target ? 'page' : undefined}
-            className={`flex min-h-11 items-center gap-2 rounded-md text-sm font-medium transition-colors sm:px-3 ${
-              route === target ? 'text-accent' : 'text-muted hover:text-text'
+            href={target}
+            aria-current={path === target ? 'page' : undefined}
+            className={`flex min-h-11 items-center gap-2 rounded-md text-sm font-medium transition-colors sm:px-2.5 lg:px-3 ${className} ${
+              path === target ? 'text-accent' : 'text-muted hover:text-text'
             }`}
           >
             <Icon size={16} aria-hidden="true" className="hidden md:block" />
@@ -34,15 +36,14 @@ export default function Header({ route, level, theme, onThemeChange, onOpenSetti
         ))}
       </nav>
       <div className="-mr-3 ml-auto flex items-center">
-        {level !== null && (
-          <a
-            href="#/level"
-            aria-current={route === 'level' ? 'page' : undefined}
-            className={`flex min-h-11 items-center px-2 text-sm font-medium transition-colors ${route === 'level' ? 'text-accent' : 'text-muted hover:text-text'}`}
-          >
-            Level {level}
-          </a>
-        )}
+        {/* Keeps its place while the history loads, so nothing moves. */}
+        <a
+          href="/level"
+          aria-current={path === '/level' ? 'page' : undefined}
+          className={`flex min-h-11 items-center px-2 text-sm font-medium transition-colors ${level === null ? 'invisible' : ''} ${path === '/level' ? 'text-accent' : 'text-muted hover:text-text'}`}
+        >
+          Level {level ?? 1}
+        </a>
         <button
           type="button"
           onClick={onOpenSettings}

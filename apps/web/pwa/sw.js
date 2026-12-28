@@ -1,5 +1,5 @@
 /*
- * Offline support. The build fills in VERSION and FILES (see plugin.js).
+ * Offline support. The build fills in VERSION and FILES (see build.js).
  *
  * Every version keeps its own complete copy of the app, so the page and its
  * scripts always match. A new version waits until the user accepts it or
@@ -34,9 +34,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // The app has one page; its routes are in the hash. Anything else, such as a
+  // "/learn/" is the same page as "/learn". Anything not listed, such as a
   // future API, goes to the network untouched.
-  const path = url.pathname === '/index.html' ? '/' : url.pathname;
+  const path = url.pathname.replace(/\/+$/, '') || '/';
   if (!FILES.includes(path)) return;
   event.respondWith(
     caches.open(CACHE).then(async (cache) => (await cache.match(path)) ?? fetch(request)),

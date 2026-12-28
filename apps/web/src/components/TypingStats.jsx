@@ -1,8 +1,8 @@
 import { formatAccuracy } from '../utils/format.js';
 
-function Stat({ label, value, highlight = false }) {
+function Stat({ label, value, highlight = false, className }) {
   return (
-    <div>
+    <div className={className}>
       <dt className="text-sm text-muted">{label}</dt>
       <dd className={`font-mono text-2xl font-medium tabular-nums ${highlight ? 'text-accent' : ''}`}>
         {value}
@@ -19,9 +19,11 @@ export default function TypingStats({ live, showWpm, showAccuracy }) {
       <Stat label={timed ? 'Time left' : 'Time'} value={`${seconds}s`} highlight />
       {showWpm && <Stat label="WPM" value={Math.round(live.wpm)} />}
       {showAccuracy && (
-        <div className="sm:min-w-20">
-          <Stat label="Accuracy" value={live.total === 0 ? '–' : formatAccuracy(live.accuracy)} />
-        </div>
+        <Stat
+          label="Accuracy"
+          value={live.total === 0 ? '–' : formatAccuracy(live.accuracy)}
+          className="sm:min-w-20"
+        />
       )}
       <Stat label="Characters" value={live.total} />
       <Stat label="Mistakes" value={live.incorrect} />

@@ -1,17 +1,47 @@
 # TypeMaster
 
-A minimalist typing speed test built with React, Vite and Tailwind CSS. Results are kept in the browser's IndexedDB, settings in LocalStorage.
+A minimalist typing speed test that runs in the browser, with no account needed. Built with React, Vite and Tailwind CSS.
+
+- Timed tests from 15 seconds to 5 minutes, fixed word counts, book quotes, code and your own text
+- English, Spanish, French and German, at four levels of difficulty
+- WPM, raw WPM, accuracy and consistency, with trends, personal bests and your most-missed keys
+- Levels, badges and unlockable themes
+- Works offline and can be installed as an app
+- Guides and tests for specific goals, readable by search engines without JavaScript
+
+Results and settings stay in the visitor's browser (IndexedDB and LocalStorage).
+
+## Getting started
+
+Requires Node 22.12 or newer.
 
 ```
 npm install
-npm run dev      # development server
-npm test         # unit tests for scoring, timing, word generation and storage
-npm run lint     # code checks
-npm run build    # production build in apps/web/dist/
-npm run preview  # serve the production build
+npm run dev
 ```
 
-Requires Node 22.12 or newer.
+Then open the address it prints. Other commands, all run from the project root:
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Unit tests |
+| `npm run lint` | Code checks |
+| `npm run build` | Production build in `apps/web/dist/` |
+| `npm run preview` | Serves the production build locally |
+
+## Configuration
+
+Everything works without configuration. To try the optional settings locally, copy `.env.example` to `.env`. They are public values that end up in the site, never secrets.
+
+| Variable | Purpose |
+| --- | --- |
+| `SITE_URL` | Address used for canonical links and the sitemap. Not needed on Netlify. |
+| `VITE_GA_MEASUREMENT_ID` | Turns on Google Analytics 4, after visitors agree |
+| `GOOGLE_SITE_VERIFICATION` | Search Console verification tag |
+
+## Publishing
+
+Pushing to `main` publishes through Netlify once it is connected. [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) covers GitHub, Netlify, a custom domain, Google Analytics and Search Console.
 
 ## Layout
 
@@ -20,7 +50,18 @@ Requires Node 22.12 or newer.
 - `packages/content`: word lists, quotes and code snippets, and the choice of what to type for each mode. Quotes must be public domain, with author and work recorded; tests check that every item can be typed.
 - `docs/PLATFORM_PLAN.md`: architecture and roadmap.
 
-Run every command from the project root.
+## Pages
+
+`apps/web/src/site/pages.js` lists every page with its address, title and description. The router, menus, sitemap and search tags are made from it. To add an article:
+
+1. Add an entry under `/learn/` there, with today's date as `published`.
+2. Write its text in `apps/web/src/content/articles/`, using the same name as the address.
+
+When you change an article in a meaningful way, set `updated`. The build (`apps/web/scripts/build.js`) writes each page as its own HTML file. Tests check that titles are unique and links work.
+
+## Analytics
+
+`apps/web/src/utils/analytics.js` is the only place that talks to Google Analytics. Nothing loads until the visitor accepts. Don't send typed text or anything personal, and don't send page views: Google's tag counts them itself.
 
 ## Scoring
 
@@ -38,7 +79,7 @@ Run every command from the project root.
 
 ## Offline use
 
-The production build includes a service worker that saves the whole app on the first visit, so it opens and works without a connection. It isn't active in `npm run dev`. New versions download in the background and wait for the user to accept them. Installing needs HTTPS (or localhost): use Settings in Chrome and Edge, or Share > Add to Home Screen on an iPhone.
+The production build includes a service worker that saves the whole app on the first visit, so it opens and works without a connection, including the guides. It isn't active in `npm run dev`. New versions download in the background and wait for the user to accept them. Installing needs HTTPS (or localhost): use Settings in Chrome and Edge, or Share > Add to Home Screen on an iPhone.
 
 After changing the logo, run `node apps/web/scripts/make-icons.js`.
 

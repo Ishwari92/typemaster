@@ -11,7 +11,7 @@ const KEYS = {
   customText: 'typemaster:customText',
 };
 
-export const DURATIONS = [15, 30, 60, 120];
+export const DURATIONS = [15, 30, 60, 120, 300];
 export const WORD_COUNTS = [10, 25, 50, 100];
 export const CARET_STYLES = ['line', 'block', 'underline'];
 export const FONT_SIZE = { min: 18, max: 40, step: 2 };

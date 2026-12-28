@@ -1,6 +1,6 @@
 # TypeMaster platform plan
 
-Status: **approved. Phases 0-3 are built; phases 4-10 are not.**
+Status: **approved. Phases 0-3 and the public site (search pages, analytics, Netlify setup) are built; phases 4-10 are not.**
 
 ## 1. Where the code stands
 
