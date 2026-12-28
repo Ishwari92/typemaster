@@ -1,7 +1,7 @@
 import {
   CODE_LANGUAGES, DIFFICULTIES, LANGUAGES, QUOTE_LENGTHS,
 } from '@typemaster/content';
-import { MAX_TEXT_LENGTH } from '@typemaster/engine';
+import { BALLOON_DIFFICULTIES, MAX_TEXT_LENGTH } from '@typemaster/engine';
 import { THEMES } from './themes.js';
 
 const KEYS = {
@@ -9,7 +9,7 @@ const KEYS = {
   history: 'typemaster:history',
   config: 'typemaster:config',
   customText: 'typemaster:customText',
-  bubbles: 'typemaster:bubbles',
+  balloons: 'typemaster:balloons',
 };
 
 export const DURATIONS = [15, 30, 60, 120, 300];
@@ -111,17 +111,16 @@ export function loadCustomText() {
 }
 export const saveCustomText = (text) => write(KEYS.customText, text);
 
-/** The bubble game's setup, and the best score for each language and difficulty. */
-export function loadBubbles() {
-  const raw = read(KEYS.bubbles) ?? {};
+/** The balloon game's difficulty, and the best score for each. */
+export function loadBalloons() {
+  const raw = read(KEYS.balloons) ?? {};
   const best = Object.entries(raw.best ?? {}).filter(([, score]) => Number.isFinite(score));
   return {
-    language: oneOf(raw.language, Object.keys(LANGUAGES), 'en'),
-    difficulty: oneOf(raw.difficulty, Object.keys(DIFFICULTIES), 'easy'),
+    difficulty: oneOf(raw.difficulty, Object.keys(BALLOON_DIFFICULTIES), 'easy'),
     best: Object.fromEntries(best),
   };
 }
-export const saveBubbles = (bubbles) => write(KEYS.bubbles, bubbles);
+export const saveBalloons = (balloons) => write(KEYS.balloons, balloons);
 
 /** Custom mode without its text would leave nothing to type. */
 export function loadConfig() {

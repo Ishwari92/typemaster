@@ -7,4 +7,4 @@ export { MAX_TEXT_LENGTH, findUntypeable, normalizeText, parseText } from './gen
 export { generateWords } from './generators/wordGenerator.js';
 export { WORDS } from './generators/words.js';
 export * from './progression/progression.js';
-export * from './game/bubbles.js';
+export * from './game/balloons.js';

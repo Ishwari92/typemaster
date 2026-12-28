@@ -344,8 +344,8 @@
   animation: blink 1.1s ease-in-out infinite;
 }
 
-/* The bubble game. Positions are shares of the field, so it can be any size. */
-.bubble-field {
+/* The balloon game. Positions are shares of the field, so it can be any size. */
+.balloon-field {
   position: relative;
   height: clamp(17rem, 58svh, 34rem);
   overflow: hidden;
@@ -356,47 +356,66 @@
 
 /* Leaves room for the on-screen keyboard. */
 @media (width < 40rem) {
-  .bubble-field {
+  .balloon-field {
     height: clamp(15rem, 42svh, 24rem);
   }
 }
 
-.bubble {
+.balloon {
   position: absolute;
   top: 0;
   left: 0;
   display: grid;
   place-items: center;
-  width: calc(var(--letters) * 1ch + 2.25rem);
-  min-width: 4.25rem;
-  aspect-ratio: 1;
-  border: 1.5px solid var(--muted);
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 26%, color-mix(in oklab, var(--text) 22%, transparent), transparent 38%), var(--raised);
-  font: 500 1rem / 1 var(--font-mono);
+  width: 3.75rem;
+  height: 4.5rem;
+  border-radius: 50% 50% 50% 50% / 44% 44% 56% 56%;
+  background: radial-gradient(circle at 32% 24%, rgb(255 255 255 / 55%), transparent 32%), var(--balloon);
+  color: #16130f;
+  font: 700 1.75rem / 1 var(--font-mono);
   transform: translate(calc(var(--x) * (100cqw - 100%)), calc(var(--y) * 100cqh));
 }
 
-.bubble[data-target] {
-  z-index: 1;
-  border-color: var(--accent);
+/* The knot and the string. */
+.balloon::before {
+  content: '';
+  position: absolute;
+  top: calc(100% - 2px);
+  border: 0.35rem solid transparent;
+  border-top: 0;
+  border-bottom: 0.45rem solid var(--balloon);
 }
 
-.bubble[data-late] {
-  border-color: var(--wrong);
+.balloon::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  width: 1px;
+  height: 1.75rem;
+  background: var(--muted);
 }
 
-.bubble-burst {
-  border-color: var(--correct);
+.balloon[data-late] {
+  outline: 3px solid var(--wrong);
+  outline-offset: 2px;
+}
+
+.balloon-burst {
   background: none;
   color: var(--correct);
+  font-size: 1.25rem;
   animation: burst 350ms ease-out both;
+}
+
+.balloon-burst::before,
+.balloon-burst::after {
+  content: none;
 }
 
 @keyframes burst {
   to {
     opacity: 0;
-    scale: 1.35;
+    scale: 1.5;
   }
 }
 

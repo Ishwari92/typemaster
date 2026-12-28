@@ -6,7 +6,7 @@ A minimalist typing speed test that runs in the browser, with no account needed.
 - English, Spanish, French and German, at four levels of difficulty
 - WPM, raw WPM, accuracy and consistency, with trends, personal bests and your most-missed keys
 - Levels, badges and unlockable themes
-- A bubble typing game with rising speed
+- A balloon game for learning the letters
 - Works offline and can be installed as an app
 - Guides and tests for specific goals, readable by search engines without JavaScript
 
@@ -78,9 +78,9 @@ When you change an article in a meaningful way, set `updated`. The build (`apps/
 - Both are worked out from the saved history each time, so clearing the history resets them.
 - Themes are listed in `apps/web/src/utils/themes.js`, with their colours in `index.css`.
 
-## Bubble game
+## Balloon game
 
-The rules are in `packages/engine/src/game/bubbles.js`, the page in `apps/web/src/components/game/`. Three missed bubbles end the game. A word is worth 10 points a letter, times 1 to 5 depending on the streak, and every 10 bubbles raise the speed. Games don't count towards statistics or levels, because waiting for bubbles would distort WPM averages. The best score for each language and difficulty is saved.
+The rules are in `packages/engine/src/game/balloons.js`, the page in `apps/web/src/components/game/`. Balloons carry one letter each, and three missed ones end the game. A pop is worth 10 points, times 1 to 5 depending on the streak, and every 10 pops raise the speed, up to level 10. A wrong key ends the streak and lifts every balloon a little. Games don't count towards statistics or levels, because single keys say little about WPM. The best score for each difficulty is saved.
 
 ## Offline use
 

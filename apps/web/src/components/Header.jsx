@@ -7,7 +7,7 @@ const LINKS = [
   { path: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { path: '/statistics', label: 'Statistics', icon: ChartLine },
   // Phones have no room for more. There these are on the home page and in the footer.
-  { path: '/bubble-typing-game', label: 'Game', icon: Gamepad2, className: 'max-md:hidden' },
+  { path: '/balloon-typing-game', label: 'Game', icon: Gamepad2, className: 'max-md:hidden' },
   { path: '/learn', label: 'Learn', icon: BookOpen, className: 'max-md:hidden' },
 ];
 

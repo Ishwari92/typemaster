@@ -176,16 +176,16 @@ export const PAGES = {
     related: ['/learn/touch-typing-for-beginners', '/typing-practice', '/learn/how-to-practice-typing-daily', '/one-minute-typing-test'],
   },
 
-  '/bubble-typing-game': {
+  '/balloon-typing-game': {
     name: 'game',
-    file: 'game/bubble-typing-game',
-    label: 'Bubble typing game',
-    title: 'Bubble Typing Game: Pop Words by Typing | TypeMaster',
+    file: 'game/balloon-typing-game',
+    label: 'Balloon typing game',
+    title: 'Balloon Typing Game: Pop Letters | TypeMaster',
     description:
-      'A free bubble typing game. Type the words to pop the bubbles before they reach the top. Three lives, rising speed and streak bonuses.',
-    heading: 'Bubble typing game',
-    summary: 'Pop rising words by typing them before they reach the top.',
-    related: ['/typing-practice', '/typing-accuracy-test', '/typing-test-for-beginners', '/learn/how-to-practice-typing-daily'],
+      'A free balloon typing game for learning the keys. Press the letter on each balloon to pop it before it reaches the top. No sign-up.',
+    heading: 'Balloon typing game',
+    summary: 'Pop rising balloons by pressing the letter on each one.',
+    related: ['/typing-test-for-beginners', '/typing-practice', '/learn/touch-typing-for-beginners', '/typing-accuracy-test'],
   },
 
   '/learn': {
