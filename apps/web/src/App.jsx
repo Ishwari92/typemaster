@@ -18,8 +18,9 @@ import TypingTest from './pages/TypingTest.jsx';
 import { usePwa } from './hooks/usePwa.js';
 import { useSettings } from './hooks/useSettings.js';
 import { useHistory } from './hooks/useHistory.js';
+import { useWeakSpots } from './hooks/useWeakSpots.js';
 import { pageAt } from './site/pages.js';
-import { contentOf, usePath } from './site/router.js';
+import { contentOf, navigate, usePath } from './site/router.js';
 import { trackConfigChange, trackThemeChanged, useAnalyticsConsent } from './utils/analytics.js';
 import { loadConfig, saveConfig } from './utils/storage.js';
 import { THEMES } from './utils/themes.js';
@@ -31,6 +32,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [config, setConfig] = useState(loadConfig);
   const { history, addResult, clearHistory } = useHistory();
+  const weakSpots = useWeakSpots(history);
   const { updateReady } = usePwa();
   const progression = useMemo(() => history && summarizeProgression(history), [history]);
   const level = progression?.level ?? null;
@@ -53,11 +55,17 @@ export default function App() {
     saveConfig(next);
   }, []);
 
+  const startTest = (change) => {
+    trackConfigChange(config, { ...config, ...change });
+    changeConfig({ ...config, ...change });
+  };
+
   // These pages are empty until the history has loaded. A footer shown before would jump.
   const waiting = !history && ['leaderboard', 'statistics', 'level'].includes(route);
   const testProps = {
     settings,
     history: history ?? [],
+    weakSpots,
     onComplete: addResult,
     paused: settingsOpen,
   };
@@ -75,10 +83,7 @@ export default function App() {
         {route === 'home' && (
           <Home
             history={history ?? []}
-            onStart={(change) => {
-              trackConfigChange(config, { ...config, ...change });
-              changeConfig({ ...config, ...change });
-            }}
+            onStart={startTest}
           />
         )}
         {route === 'test' && (
@@ -92,7 +97,15 @@ export default function App() {
         {route === 'notFound' && <NotFound />}
         {route === 'leaderboard' && history && <Leaderboard history={history} />}
         {route === 'statistics' && history && (
-          <Statistics history={history} onClear={clearProgress} />
+          <Statistics
+            history={history}
+            weakSpots={weakSpots}
+            onPractice={() => {
+              startTest({ mode: 'weak' });
+              navigate('/test');
+            }}
+            onClear={clearProgress}
+          />
         )}
         {route === 'level' && history && (
           <Level history={history} progression={progression} theme={settings.theme} onThemeChange={setTheme} />

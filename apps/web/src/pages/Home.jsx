@@ -26,7 +26,7 @@ function QuickStart({ label, mode, amounts, unit, onStart }) {
   );
 }
 
-const TEXT_MODES = { quote: 'Quote', code: 'Code' };
+const TEXT_MODES = { quote: 'Quote', code: 'Code', weak: 'Weak keys' };
 
 export default function Home({ history, onStart }) {
   const { count, averageWpm, highestWpm, averageAccuracy } = summarize(history);

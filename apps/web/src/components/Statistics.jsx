@@ -35,7 +35,7 @@ function ClearHistory({ onClear }) {
   );
 }
 
-export default function Statistics({ history, onClear }) {
+export default function Statistics({ history, weakSpots, onPractice, onClear }) {
   const [showAll, setShowAll] = useState(false);
   const [now] = useState(Date.now);
   const { count, averageWpm, highestWpm, averageAccuracy, best } = summarize(history);
@@ -81,7 +81,7 @@ export default function Statistics({ history, onClear }) {
       </section>
 
       <Progress history={history} now={now} />
-      <WeakSpots history={history} />
+      <WeakSpots weak={weakSpots} onPractice={onPractice} />
       <PracticeCalendar history={history} now={now} />
       <PersonalBests history={history} />
 

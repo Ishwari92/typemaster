@@ -1,11 +1,7 @@
-import { useMemo } from 'react';
-import { MIN_CHAR_ATTEMPTS, MIN_WORD_ATTEMPTS, findWeakSpots } from '@typemaster/engine';
-import { useDetails } from '../../hooks/useDetails.js';
-import { formatAccuracy } from '../../utils/format.js';
-
-const MAX_TESTS = 100;
-const KEY_NAMES = { ' ': 'Space', '\n': 'Enter' };
-const keyName = (char) => KEY_NAMES[char] ?? char;
+import { Target } from 'lucide-react';
+import { MIN_CHAR_ATTEMPTS, MIN_WORD_ATTEMPTS } from '@typemaster/engine';
+import { formatAccuracy, keyName } from '../../utils/format.js';
+import Button from '../Button.jsx';
 
 function WeakList({ title, items, empty, describe }) {
   const highest = Math.max(...items.map((item) => item.rate));
@@ -39,24 +35,22 @@ function WeakList({ title, items, empty, describe }) {
   );
 }
 
-export default function WeakSpots({ history }) {
-  const recent = useMemo(() => history.slice(-MAX_TESTS), [history]);
-  const details = useDetails(recent);
-  const weak = useMemo(() => details && findWeakSpots(details), [details]);
+export default function WeakSpots({ weak, onPractice }) {
   if (!weak) return null; // loads in a few milliseconds
 
-  const without = recent.length - details.length;
+  const { tests, analyzed } = weak;
+  const without = tests - analyzed;
   return (
     <section>
       <h2 className="text-lg font-semibold">Mistakes to work on</h2>
       <p className="text-sm text-muted">
-        {details.length === 0
+        {analyzed === 0
           ? 'Your saved tests hold totals only. New tests will show which characters and words trip you up.'
-          : `From your latest ${recent.length === 1 ? 'test' : `${recent.length} tests`}, including mistakes you corrected.${
+          : `From your latest ${tests === 1 ? 'test' : `${tests} tests`}, including mistakes you corrected.${
               without > 0 ? ` ${without} of them hold totals only and can't be included.` : ''
             }`}
       </p>
-      {details.length > 0 && (
+      {analyzed > 0 && (
         <div className="mt-6 grid gap-10 md:grid-cols-2">
           <WeakList
             title="Characters"
@@ -84,6 +78,9 @@ export default function WeakSpots({ history }) {
             }
           />
         </div>
+      )}
+      {weak.chars.length + weak.words.length > 0 && (
+        <Button variant="primary" icon={Target} className="mt-8" onClick={onPractice}>Practice these</Button>
       )}
     </section>
   );

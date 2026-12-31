@@ -4,7 +4,7 @@ import {
   analyzeTest, countCorrect, findUntypeable, moreWords, needsMoreWords, normalizeText, separatorKey, typingReducer,
 } from '@typemaster/engine';
 import {
-  CODE_LANGUAGES, DIFFICULTIES, LANGUAGES, createTestFor, quoteLength, quoteLengthsFor, wordOptions,
+  CODE_LANGUAGES, DIFFICULTIES, LANGUAGES, createTestFor, focusFor, quoteLength, quoteLengthsFor, wordOptions,
 } from '../src/index.js';
 import { QUOTES } from '../src/quotes.js';
 import { SNIPPETS } from '../src/snippets.js';
@@ -108,4 +108,32 @@ test('code comes in the chosen language, with a choice in each', () => {
     assert.notEqual(first.source.id, second.source.id);
     assert.ok(first.separators.some((s) => s.startsWith('\n')));
   }
+});
+
+test('weak-key practice works in every language, with and without data', () => {
+  const weakSpots = { chars: [{ key: 'e', rate: 12 }, { key: 'z', rate: 9 }, { key: ',', rate: 8 }], words: [] };
+  for (const language of Object.keys(LANGUAGES)) {
+    const config = { ...base, mode: 'weak', language };
+    const practice = createTestFor(config, { weakSpots });
+    assert.deepEqual(practice.source.keys.map(({ key }) => key), ['e', 'z', ','], language);
+    assert.ok(practice.words.every((word) => /[ez,]/.test(word)), language);
+    assert.deepEqual(findUntypeable(practice.words.join(' ')), [], language);
+    assertPerfect(practice, language);
+
+    const plain = createTestFor(config, { weakSpots: null });
+    assert.equal(plain.config.mode, 'weak');
+    assert.deepEqual(plain.source.keys, []);
+    assertPerfect(plain, language);
+  }
+});
+
+test('there are enough words for the rare letters', () => {
+  const letters = { en: 'jqxz', es: 'kwxyzñ', fr: 'kwxyzç', de: 'jqxyöüß' };
+  for (const [language, keys] of Object.entries(letters)) {
+    for (const key of keys) {
+      const { words } = createTestFor({ ...base, mode: 'weak', language }, { weakSpots: { chars: [{ key, rate: 9 }], words: [] } });
+      assert.ok(new Set(words).size >= 3, `${language} ${key}`);
+    }
+  }
+  assert.deepEqual(focusFor('en', { chars: [{ key: 'ñ', rate: 9 }], words: [] }).keys, []);
 });

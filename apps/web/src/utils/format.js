@@ -1,5 +1,8 @@
 import { CODE_LANGUAGES, DIFFICULTIES, LANGUAGES } from '@typemaster/content';
 
+const KEY_NAMES = { ' ': 'Space', '\n': 'Enter' };
+export const keyName = (char) => KEY_NAMES[char] ?? char;
+
 export const formatAccuracy = (value) => `${Number(value.toFixed(1))}%`;
 
 export function formatDuration(ms) {
@@ -31,6 +34,7 @@ export function describeConfig(config) {
   const inLanguage = language !== 'en' && LANGUAGES[language];
   if (mode === 'code') return `${CODE_LANGUAGES[config.codeLanguage]} code`;
   if (mode === 'custom') return 'Custom text';
+  if (mode === 'weak') return ['Weak keys', inLanguage].filter(Boolean).join(', ');
   if (mode === 'quote') return ['Quote', inLanguage].filter(Boolean).join(', ');
 
   const expert = difficulty === 'expert'; // implies punctuation and numbers

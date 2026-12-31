@@ -1,4 +1,5 @@
 import { AtSign, Hash, Pencil } from 'lucide-react';
+import { MIN_CHAR_ATTEMPTS } from '@typemaster/engine';
 import {
   CODE_LANGUAGES, DIFFICULTIES, LANGUAGES, QUOTE_LENGTHS, quoteLengthsFor,
 } from '@typemaster/content';
@@ -6,7 +7,7 @@ import Option from './Option.jsx';
 import Select from './Select.jsx';
 import { DURATIONS, WORD_COUNTS } from '../utils/storage.js';
 
-const TEXT_MODES = { quote: 'Quote', code: 'Code', custom: 'Custom' };
+const TEXT_MODES = { quote: 'Quote', code: 'Code', custom: 'Custom', weak: 'Weak keys' };
 
 function Group({ label, children }) {
   return (
@@ -58,10 +59,27 @@ function WordOptions({ config, onChange }) {
   );
 }
 
+/** Says what the practice text is made of, or why it isn't special yet. */
+function PracticeFocus({ focus }) {
+  const { keys, words } = focus;
+  if (keys.length === 0 && words.length === 0) {
+    return (
+      <p className="py-2 text-sm text-muted">
+        No weak keys found yet, so these are ordinary words. A key is judged after {MIN_CHAR_ATTEMPTS} attempts.
+      </p>
+    );
+  }
+  return (
+    <p className="py-2 text-sm text-muted">
+      Practicing: <span className="font-mono text-text">{[...keys.map(({ key }) => key), ...words].join('  ')}</span>
+    </p>
+  );
+}
+
 /** Picks the test: what to type on the first row, options for that mode below. */
-export default function TimerSelector({ config, onChange, onEditText }) {
+export default function TimerSelector({ config, focus, onChange, onEditText }) {
   const { mode } = config;
-  const usesLanguage = mode === 'time' || mode === 'words' || mode === 'quote';
+  const usesLanguage = mode === 'time' || mode === 'words' || mode === 'quote' || mode === 'weak';
 
   const changeLanguage = (language) => {
     const quoteLength = quoteLengthsFor(language).includes(config.quoteLength) ? config.quoteLength : 'any';
@@ -102,6 +120,7 @@ export default function TimerSelector({ config, onChange, onEditText }) {
             onChange={(codeLanguage) => onChange({ ...config, codeLanguage })}
           />
         )}
+        {mode === 'weak' && focus && <PracticeFocus focus={focus} />}
         {mode === 'custom' && (
           <button
             type="button"

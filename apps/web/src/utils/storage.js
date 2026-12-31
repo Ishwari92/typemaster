@@ -78,7 +78,7 @@ export function sanitizeConfig(raw) {
   const valid =
     (c.mode === 'time' && DURATIONS.includes(c.amount)) ||
     (c.mode === 'words' && WORD_COUNTS.includes(c.amount)) ||
-    ['quote', 'code', 'custom'].includes(c.mode);
+    ['quote', 'code', 'custom', 'weak'].includes(c.mode);
   return {
     mode: valid ? c.mode : d.mode,
     amount: valid && Number.isFinite(c.amount) ? c.amount : d.amount,

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChartLine, RotateCcw, Share2 } from 'lucide-react';
+import { ChartLine, RotateCcw, Share2, Target } from 'lucide-react';
 import Button from './Button.jsx';
 import Source from './Source.jsx';
 import { navigate } from '../site/router.js';
 import { trackResultShared } from '../utils/analytics.js';
-import { describeConfig, formatAccuracy, formatDuration } from '../utils/format.js';
+import { describeConfig, formatAccuracy, formatDuration, keyName } from '../utils/format.js';
 import { shareResult } from '../utils/share.js';
 
 const SHARE_MESSAGES = {
@@ -54,7 +54,30 @@ function Gained({ gained }) {
   );
 }
 
-export default function Results({ result, source, best, gained, onRestart, heading: Heading = 'h1' }) {
+/** How the practiced keys went, next to the accuracy that made them weak. */
+function Practiced({ keys, chars }) {
+  const typed = keys.filter(({ key }) => chars[key]);
+  if (typed.length === 0) return null;
+  return (
+    <section className="mt-8 border-t border-line pt-6">
+      <h2 className="font-medium">Keys you practiced</h2>
+      <ul className="mt-3 flex flex-wrap gap-x-10 gap-y-4">
+        {typed.map(({ key, rate }) => {
+          const [attempts, errors] = chars[key];
+          return (
+            <li key={key}>
+              <span className="font-mono text-2xl font-medium">{keyName(key)}</span>{' '}
+              <span className="font-mono text-2xl tabular-nums">{formatAccuracy(100 - (errors / attempts) * 100)}</span>
+              <span className="block text-sm text-muted">{formatAccuracy(100 - rate)} before</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export default function Results({ result, source, details, best, gained, weakKeys, onPractice, onRestart, heading: Heading = 'h1' }) {
   const headingRef = useRef(null);
   const [message, setMessage] = useState('');
 
@@ -94,10 +117,12 @@ export default function Results({ result, source, best, gained, onRestart, headi
         <Detail label="Duration" value={formatDuration(result.durationMs)} />
       </dl>
 
+      {source?.id === 'weak' && <Practiced keys={source.keys} chars={details.chars} />}
       <Source source={source} className="mt-8" />
 
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
         <Button variant="primary" icon={RotateCcw} onClick={onRestart}>Restart test</Button>
+        {weakKeys && <Button icon={Target} onClick={onPractice}>Practice weak keys</Button>}
         <Button icon={Share2} onClick={share}>Share results</Button>
         <Button icon={ChartLine} onClick={() => navigate('/statistics')}>View statistics</Button>
       </div>

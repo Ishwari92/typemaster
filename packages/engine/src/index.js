@@ -5,6 +5,7 @@ export * from './analytics/mistakes.js';
 export * from './analytics/progress.js';
 export { MAX_TEXT_LENGTH, findUntypeable, normalizeText, parseText } from './generators/text.js';
 export { generateWords } from './generators/wordGenerator.js';
+export { generatePractice, practiceFocus } from './generators/practice.js';
 export { WORDS } from './generators/words.js';
 export * from './progression/progression.js';
 export * from './game/balloons.js';

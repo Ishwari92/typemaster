@@ -1,13 +1,15 @@
-import { createTest, parseText } from '@typemaster/engine';
+import { createTest, generatePractice, parseText, practiceFocus } from '@typemaster/engine';
 import { QUOTES } from './quotes.js';
 import { SNIPPETS } from './snippets.js';
 import * as de from './words/de.js';
 import * as en from './words/en.js';
 import * as es from './words/es.js';
 import * as fr from './words/fr.js';
+import { RARE } from './words/rare.js';
 
 const WORD_DATA = { en, es, fr, de };
 const EASY_MAX_LENGTH = 4;
+const PRACTICE_WORDS = 30;
 
 export const LANGUAGES = { en: 'English', es: 'Spanish', fr: 'French', de: 'German' };
 export const DIFFICULTIES = { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert' };
@@ -43,6 +45,24 @@ export function wordOptions({ language = 'en', difficulty = 'medium', punctuatio
   };
 }
 
+const practiceWords = (language) => [
+  ...new Set([...WORD_DATA[language].common, ...WORD_DATA[language].advanced, ...RARE[language]]),
+];
+
+/** The weak keys and words that practice in this language can train. Both lists are empty without enough data. */
+export const focusFor = (language, weakSpots) => practiceFocus(weakSpots, practiceWords(language));
+
+/** Ordinary words until there is something to focus on. */
+function createPractice(config, weakSpots) {
+  const focus = focusFor(config.language, weakSpots);
+  if (focus.keys.length === 0 && focus.words.length === 0) {
+    const plain = { ...config, mode: 'words', amount: PRACTICE_WORDS, difficulty: 'medium', punctuation: false, numbers: false };
+    return { ...createTest(plain, null, { wordOptions: wordOptions(plain) }), config, source: { id: 'weak', ...focus } };
+  }
+  const words = generatePractice(PRACTICE_WORDS, focus, practiceWords(config.language));
+  return createTest(config, words, { source: { id: 'weak', ...focus } });
+}
+
 function pickOther(items, previousId) {
   const others = items.filter((item) => item.id !== previousId);
   const pool = others.length > 0 ? others : items;
@@ -59,7 +79,8 @@ function findText(config, previousId) {
 }
 
 /** Creates a test for any mode. `previousId` avoids the same quote or snippet twice in a row. */
-export function createTestFor(config, { customText = '', previousId } = {}) {
+export function createTestFor(config, { customText = '', previousId, weakSpots } = {}) {
+  if (config.mode === 'weak') return createPractice(config, weakSpots);
   if (config.mode === 'time' || config.mode === 'words') {
     return createTest(config, null, { wordOptions: wordOptions(config) });
   }

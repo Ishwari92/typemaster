@@ -5,6 +5,7 @@ A minimalist typing speed test that runs in the browser, with no account needed.
 - Timed tests from 15 seconds to 5 minutes, fixed word counts, book quotes, code and your own text
 - English, Spanish, French and German, at four levels of difficulty
 - WPM, raw WPM, accuracy and consistency, with trends, personal bests and your most-missed keys
+- Weak-key practice, made of words with the keys you miss most
 - Levels, badges and unlockable themes
 - A balloon game for learning the letters
 - Works offline and can be installed as an app

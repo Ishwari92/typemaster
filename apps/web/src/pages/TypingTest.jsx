@@ -7,6 +7,7 @@ import Source from '../components/Source.jsx';
 import TimerSelector from '../components/TimerSelector.jsx';
 import TypingArea from '../components/TypingArea.jsx';
 import TypingStats from '../components/TypingStats.jsx';
+import { focusFor } from '@typemaster/content';
 import { progressFrom, testKind } from '@typemaster/engine';
 import { useTypingTest } from '../hooks/useTypingTest.js';
 import { loadCustomText, saveCustomText } from '../utils/storage.js';
@@ -20,11 +21,11 @@ const Key = ({ children }) => (
 );
 
 /** `paused` is true while the settings dialog covers the page; `embedded`, when the page has its own heading and introduction. */
-export default function TypingTest({ embedded = false, config, onConfigChange, settings, history, onComplete, paused: covered }) {
+export default function TypingTest({ embedded = false, config, onConfigChange, settings, history, weakSpots, onComplete, paused: covered }) {
   const [customText, setCustomText] = useState(loadCustomText);
   const [editing, setEditing] = useState(false);
   const paused = covered || editing;
-  const test = useTypingTest(config, customText);
+  const test = useTypingTest(config, customText, weakSpots);
   const { id, source, status, result, details, live, restart } = test;
   const inputRef = useRef(null);
   const restartRef = useRef(null);
@@ -37,6 +38,15 @@ export default function TypingTest({ embedded = false, config, onConfigChange, s
   useEffect(() => {
     if (!paused) focusInput();
   }, [id, paused, focusInput]);
+
+  // The weak keys arrive a moment after the page, and change with each result.
+  const focus = useMemo(() => focusFor(test.config.language, weakSpots), [test.config.language, weakSpots]);
+  const refreshPractice = useEffectEvent(() => {
+    if (test.config.mode !== 'weak' || status !== 'idle') return;
+    const keysOf = ({ keys, words }) => [...keys.map(({ key }) => key), ...words].join(' ');
+    if (keysOf(focus) !== keysOf(source)) restart();
+  });
+  useEffect(() => refreshPractice(), [focus]);
 
   // Opening a dialog mid-run abandons the run rather than letting time tick away.
   const abandonRun = useEffectEvent(() => running && restart());
@@ -123,6 +133,7 @@ export default function TypingTest({ embedded = false, config, onConfigChange, s
     restart(next, text);
   };
 
+  const canPractice = test.config.mode !== 'weak' && focus.keys.length > 0;
   const Heading = embedded ? 'h2' : 'h1';
 
   if (result) {
@@ -130,12 +141,24 @@ export default function TypingTest({ embedded = false, config, onConfigChange, s
     const beats = (others) => others.length > 0 && others.every((r) => result.wpm > r.wpm);
     const sameKind = earlier.filter((r) => testKind(r.config) === testKind(result.config));
     const best = beats(earlier) ? 'overall' : beats(sameKind) ? 'kind' : null;
-    return <Results result={result} source={source} best={best} gained={gained} onRestart={restartByHand} heading={Heading} />;
+    return (
+      <Results
+        result={result}
+        source={source}
+        details={details}
+        best={best}
+        gained={gained}
+        weakKeys={canPractice ? focus.keys : null}
+        onPractice={() => changeConfig({ ...test.config, mode: 'weak' })}
+        onRestart={restartByHand}
+        heading={Heading}
+      />
+    );
   }
 
   const options = (
     <div className={`transition-opacity duration-300 focus-within:opacity-100 hover:opacity-100 ${running ? 'opacity-30 max-sm:hidden' : ''}`}>
-      <TimerSelector config={test.config} onChange={changeConfig} onEditText={() => setEditing(true)} />
+      <TimerSelector config={test.config} focus={source?.id === 'weak' ? source : null} onChange={changeConfig} onEditText={() => setEditing(true)} />
     </div>
   );
 

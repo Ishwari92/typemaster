@@ -43,6 +43,11 @@ export default function Content() {
         <li><strong>Make it small enough for a bad day.</strong> One test of 15 seconds or more is enough to keep your streak on TypeMaster.</li>
         <li><strong>Missed a day? Carry on the next.</strong> One gap changes nothing. Do not make up for it with a long session.</li>
       </ul>
+      <h2>Let your mistakes choose the words</h2>
+      <p>
+        Choose <strong>Weak keys</strong> on the <a href="/test">typing test</a> and the text is made of words with the letters
+        you miss most, taken from your own results. One or two rounds before an ordinary test is enough.
+      </p>
       <h2>Bring it into real work</h2>
       <p>
         Practice counts for more when it carries over. For your first message of the day, type with proper finger positions, even if it

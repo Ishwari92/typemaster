@@ -8,9 +8,10 @@ import { useTimer } from './useTimer.js';
 // WPM extrapolated from a fraction of a second is noise, so hold it at 0 briefly.
 const LIVE_WPM_DELAY_MS = 1000;
 
-export function useTypingTest(initialConfig, initialText) {
+/** `weakSpots` is what practice of weak keys is made from; null until known. */
+export function useTypingTest(initialConfig, initialText, weakSpots) {
   const [state, dispatch] = useReducer(typingReducer, null, () =>
-    createTestFor(initialConfig, { customText: initialText }),
+    createTestFor(initialConfig, { customText: initialText, weakSpots }),
   );
   const { config, status, incorrect, source } = state;
   const limitMs = timeLimit(config);
@@ -53,9 +54,9 @@ export function useTypingTest(initialConfig, initialText) {
     (nextConfig = config, customText = source?.text) =>
       dispatch({
         type: 'reset',
-        test: createTestFor(nextConfig, { customText, previousId: source?.id }),
+        test: createTestFor(nextConfig, { customText, previousId: source?.id, weakSpots }),
       }),
-    [config, source],
+    [config, source, weakSpots],
   );
 
   return {
