@@ -116,7 +116,7 @@ export function loadBalloons() {
   const raw = read(KEYS.balloons) ?? {};
   const best = Object.entries(raw.best ?? {}).filter(([, score]) => Number.isFinite(score));
   return {
-    difficulty: oneOf(raw.difficulty, Object.keys(BALLOON_DIFFICULTIES), 'easy'),
+    difficulty: oneOf(raw.difficulty, Object.keys(BALLOON_DIFFICULTIES), 'medium'),
     best: Object.fromEntries(best),
   };
 }

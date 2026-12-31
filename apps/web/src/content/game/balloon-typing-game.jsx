@@ -22,6 +22,14 @@ export default function BalloonTypingGame() {
           <li>A wrong key ends your streak and lifts every balloon a little.</li>
           <li>Three balloons that reach the top end the game. Press Escape to pause.</li>
         </ul>
+        <h2>Special balloons</h2>
+        <ul>
+          <li><strong>Gold</strong> (star, from level 2) is worth 50 points, but it is quick. Missing it costs nothing.</li>
+          <li><strong>Double</strong> (×2, from level 3) changes to a new letter after the first one.</li>
+          <li><strong>Bomb</strong> (black, from level 4) costs a life if you press its letter. Let it float away.</li>
+          <li><strong>Ice</strong> (snowflake, from level 5) slows everything for four seconds.</li>
+          <li><strong>Heart</strong> (from level 5) gives a life back. It only comes when you have lost one.</li>
+        </ul>
         <h2>Choose a difficulty</h2>
         <ul>
           <li><strong>Easy</strong> uses only the home row: A, S, D, F, G, H, J, K and L. Start here if you are learning to touch type.</li>
@@ -30,11 +38,11 @@ export default function BalloonTypingGame() {
         </ul>
         <h2>How points work</h2>
         <p>
-          A balloon is worth 10 points. Every ten in a row without a wrong key or a miss raise the bonus, up to five times the
+          A plain balloon is worth 10 points. Every ten in a row without a wrong key or a miss raise the bonus, up to five times the
           points.
         </p>
         <p>
-          The game starts slowly. After every ten balloons the level goes up: they rise faster and arrive sooner. By level 10
+          After every ten balloons the level goes up: they rise faster and arrive sooner. By level 10
           they are about three and a half times as fast as at the start.
         </p>
         <h2>What it is good for</h2>

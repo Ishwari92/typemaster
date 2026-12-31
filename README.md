@@ -80,7 +80,7 @@ When you change an article in a meaningful way, set `updated`. The build (`apps/
 
 ## Balloon game
 
-The rules are in `packages/engine/src/game/balloons.js`, the page in `apps/web/src/components/game/`. Balloons carry one letter each, and three missed ones end the game. A pop is worth 10 points, times 1 to 5 depending on the streak, and every 10 pops raise the speed, up to level 10. A wrong key ends the streak and lifts every balloon a little. Games don't count towards statistics or levels, because single keys say little about WPM. The best score for each difficulty is saved.
+The rules are in `packages/engine/src/game/balloons.js`, the page in `apps/web/src/components/game/`. Balloons carry one letter each, and three missed ones end the game. A pop is worth 10 points, times 1 to 5 depending on the streak, and every 10 pops raise the speed, up to level 10. A wrong key ends the streak and lifts every balloon a little. Gold, double, bomb, ice and heart balloons join from level 2 to 5 (`BALLOON_KINDS`). Games don't count towards statistics or levels, because single keys say little about WPM. The best score for each difficulty is saved.
 
 ## Offline use
 

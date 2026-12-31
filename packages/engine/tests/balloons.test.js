@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  BALLOON_LIVES, balloonAccuracy, balloonMultiplier, createBalloonGame, isBalloonGameOver, pressBalloonKey, riseTime,
+  BALLOON_KINDS, BALLOON_LIVES, balloonAccuracy, balloonMultiplier, createBalloonGame, isBalloonGameOver, pressBalloonKey, riseTime,
   spawnInterval, stepBalloons,
 } from '../src/index.js';
 
-const gameWith = (letters, y = 0.9) => ({
+const gameWith = (letters, y = 0.9, kind = 'plain') => ({
   ...createBalloonGame(),
-  balloons: [...letters].map((letter, i) => ({ id: i + 1, letter, x: 0.5, y })),
+  balloons: [...letters].map((letter, i) => ({ id: i + 1, letter, kind: i === 0 ? kind : 'plain', x: 0.5, y })),
   nextId: letters.length + 1,
   untilSpawn: 1e9,
 });
-const press = (state, keys) => [...keys].reduce(pressBalloonKey, state);
+const press = (state, keys) => [...keys].reduce((game, key) => pressBalloonKey(game, key), state);
 const lettersOf = (state) => state.balloons.map((b) => b.letter).join('');
 
 test('pressing a letter pops its balloon, in any order and either case', () => {
@@ -53,7 +53,6 @@ test('pressing every key at once loses the game', () => {
   for (let i = 0; i < 2000 && !isBalloonGameOver(game); i += 1) {
     game = press(stepBalloons(game, 50), 'abcdefghijklmnopqrstuvwxyz');
   }
-  // Popped before they can rise far, so points are possible, but never a bonus.
   assert.ok(balloonAccuracy(game) < 10);
   assert.ok(game.bestStreak < 10);
 });
@@ -80,10 +79,69 @@ test('a long pause between frames moves balloons only a little', () => {
 });
 
 test('it gets faster up to a limit, and streaks multiply points', () => {
-  assert.ok(riseTime(1) >= 10000, 'a slow start');
+  assert.ok(riseTime(1) >= 8000, 'an easy start');
   assert.ok(riseTime(10) < riseTime(1) / 3, 'fast later');
   assert.equal(riseTime(100), riseTime(200));
   assert.ok(spawnInterval(3) < spawnInterval(1));
   assert.ok(riseTime(1, 1.4) < riseTime(1));
   assert.deepEqual([9, 10, 500].map(balloonMultiplier), [1, 2, 5]);
+});
+
+test('pressing a bomb costs a life, and letting it go costs nothing', () => {
+  const pressed = press(gameWith('ab', 0.5, 'bomb'), 'a');
+  assert.equal(pressed.lives, BALLOON_LIVES - 1);
+  assert.equal(pressed.score, 0);
+  const left = stepBalloons(gameWith('ab', 0.001, 'bomb'), 1);
+  assert.equal(left.lives, BALLOON_LIVES);
+});
+
+test('the last life can be lost to a bomb', () => {
+  const game = press({ ...gameWith('ab', 0.5, 'bomb'), lives: 1 }, 'a');
+  assert.ok(isBalloonGameOver(game));
+});
+
+test('a double balloon changes its letter, then pops', () => {
+  const once = press(gameWith('ab', 0.5, 'double'), 'a');
+  assert.equal(once.popped, 0);
+  assert.equal(once.balloons.length, 2);
+  const [changed] = once.balloons;
+  assert.ok(!'ab'.includes(changed.letter));
+  assert.ok(changed.y > 0.5);
+  const twice = press(once, changed.letter);
+  assert.equal(lettersOf(twice), 'b');
+  assert.equal(twice.popped, 1);
+  assert.equal(twice.score, 20);
+});
+
+test('gold is worth more and costs nothing when missed', () => {
+  assert.equal(press(gameWith('a', 0.5, 'gold'), 'a').score, BALLOON_KINDS.gold.points);
+  assert.equal(stepBalloons(gameWith('ab', 0.001, 'gold'), 100).lives, BALLOON_LIVES - 1, 'only the plain one counts');
+});
+
+test('ice slows the balloons, for a while', () => {
+  const slow = press(gameWith('ab', 0.9, 'ice'), 'a');
+  const fallen = (game) => 0.9 - stepBalloons(game, 100).balloons[0].y;
+  assert.ok(fallen(slow) < fallen(gameWith('b')) / 2);
+  let later = slow;
+  for (let i = 0; i < 50; i += 1) later = stepBalloons(later, 100);
+  assert.equal(later.slowMs, 0);
+});
+
+test('a heart gives a life back, up to the starting number', () => {
+  assert.equal(press({ ...gameWith('ab', 0.5, 'heart'), lives: 1 }, 'a').lives, 2);
+  assert.equal(press(gameWith('ab', 0.5, 'heart'), 'a').lives, BALLOON_LIVES);
+});
+
+test('special balloons wait for their level', () => {
+  const kindsAt = (popped) => {
+    const kinds = new Set();
+    for (let i = 0; i < 3000; i += 1) {
+      const [balloon] = stepBalloons({ ...createBalloonGame(), popped, lives: 2 }, 16).balloons;
+      kinds.add(balloon.kind);
+    }
+    return [...kinds].sort();
+  };
+  assert.deepEqual(kindsAt(0), ['plain']);
+  assert.deepEqual(kindsAt(10), ['gold', 'plain']);
+  assert.deepEqual(kindsAt(100), ['plain', ...Object.keys(BALLOON_KINDS)].sort());
 });

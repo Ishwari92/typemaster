@@ -362,6 +362,7 @@
 }
 
 .balloon {
+  --balloon: var(--color);
   position: absolute;
   top: 0;
   left: 0;
@@ -395,6 +396,69 @@
   background: var(--muted);
 }
 
+.balloon-icon {
+  position: absolute;
+  bottom: 0.4rem;
+}
+
+.balloon[data-kind='gold'] {
+  background: radial-gradient(circle at 32% 24%, #fff, transparent 36%), linear-gradient(150deg, #ffe680, #e0a100);
+  --balloon: #e0a100;
+}
+
+.balloon[data-kind='double'] {
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--balloon);
+}
+
+.balloon[data-kind='bomb'] {
+  background: radial-gradient(circle at 32% 24%, rgb(255 255 255 / 30%), transparent 32%), #35302c;
+  color: #ff8d80;
+  box-shadow: inset 0 0 0 2px #ff8d80;
+  --balloon: #ff8d80;
+}
+
+.balloon[data-kind='ice'] {
+  background: radial-gradient(circle at 32% 24%, #fff, transparent 40%), linear-gradient(150deg, #e3f7ff, #6cc4ec);
+  --balloon: #6cc4ec;
+}
+
+.balloon[data-kind='heart'] {
+  background: radial-gradient(circle at 32% 24%, #fff, transparent 32%), #ff8fa3;
+  --balloon: #ff8fa3;
+}
+
+.balloon-field[data-slow] {
+  border-color: #6cc4ec;
+  box-shadow: inset 0 0 3rem rgb(108 196 236 / 35%);
+}
+
+/* What a new level brings, shown for a moment. */
+.balloon-news {
+  position: absolute;
+  inset: 30% 0 auto;
+  text-align: center;
+  pointer-events: none;
+  animation: news 2.2s ease-out both;
+}
+
+.balloon-hit {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 4rem var(--wrong);
+  pointer-events: none;
+  animation: hit 500ms ease-out both;
+}
+
+@keyframes news {
+  0% { opacity: 0; scale: 0.8; }
+  12%, 70% { opacity: 1; scale: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes hit {
+  to { opacity: 0; }
+}
+
 .balloon[data-late] {
   outline: 3px solid var(--wrong);
   outline-offset: 2px;
@@ -404,12 +468,17 @@
   background: none;
   color: var(--correct);
   font-size: 1.25rem;
+  white-space: nowrap;
   animation: burst 350ms ease-out both;
 }
 
 .balloon-burst::before,
 .balloon-burst::after {
   content: none;
+}
+
+.balloon-burst[data-bad] {
+  color: var(--wrong);
 }
 
 @keyframes burst {
@@ -449,4 +518,18 @@
     animation: none !important;
     transition: none !important;
   }
+
+  /* These two go away by animation, so one only fades and the other is left out. */
+  .balloon-news {
+    animation: news-still 2.2s both !important;
+  }
+
+  .balloon-hit {
+    display: none;
+  }
+}
+
+@keyframes news-still {
+  0%, 80% { opacity: 1; }
+  100% { opacity: 0; }
 }

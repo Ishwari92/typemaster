@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Heart, Pause, Play, RotateCcw } from 'lucide-react';
+import { Bomb, Heart, Pause, Play, RotateCcw, Snowflake, Star } from 'lucide-react';
 import {
   BALLOON_LIVES, balloonAccuracy, balloonLevel, balloonMultiplier, createBalloonGame, isBalloonGameOver,
   pressBalloonKey, stepBalloons,
@@ -12,6 +12,13 @@ import Select from '../Select.jsx';
 
 const DIFFICULTIES = { easy: 'Easy: home row', medium: 'Medium: all letters', hard: 'Hard: all letters, faster' };
 const COLORS = ['#f2a65a', '#8cc7e8', '#a9d36f', '#f29fb7', '#e8c547', '#b9a5ec']; // dark letters are readable on each
+const ICONS = { gold: Star, bomb: Bomb, ice: Snowflake, heart: Heart };
+const NEWS = {
+  2: 'Gold balloons: 50 points',
+  3: 'Double balloons: two letters each',
+  4: "Bombs: don't press them",
+  5: 'Ice slows time, hearts heal',
+};
 const LATE = 0.25; // the share of the field where balloons get a red outline
 const number = new Intl.NumberFormat();
 
@@ -27,8 +34,27 @@ function Stat({ label, children }) {
   );
 }
 
+function BalloonFace({ kind, letter }) {
+  const Icon = ICONS[kind];
+  return (
+    <>
+      {letter.toUpperCase()}
+      {Icon && <Icon size={14} strokeWidth={2.5} className="balloon-icon" aria-hidden="true" />}
+      {kind === 'double' && <span className="balloon-icon text-xs">×2</span>}
+    </>
+  );
+}
+
+function burstText({ kind, points }) {
+  if (kind === 'bomb') return '−1 life';
+  if (kind === 'heart') return '+1 life';
+  if (kind === 'ice') return 'Slow!';
+  return `+${points}`;
+}
+
 function Summary({ game, isBest, best, headingRef }) {
   const { score, popped, bestStreak } = game;
+  const level = balloonLevel(popped);
   return (
     <>
       <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
@@ -37,7 +63,7 @@ function Summary({ game, isBest, best, headingRef }) {
       <p className="mt-1 font-mono text-5xl font-semibold text-accent tabular-nums sm:text-6xl">{number.format(score)}</p>
       {!isBest && best > 0 && <p className="mt-1 text-sm text-muted">Your best is {number.format(best)}</p>}
       <p className="mt-3 text-sm">
-        {popped} {popped === 1 ? 'balloon' : 'balloons'}, longest streak {bestStreak},{' '}
+        Level {level}, {popped} {popped === 1 ? 'balloon' : 'balloons'}, longest streak {bestStreak},{' '}
         {formatAccuracy(balloonAccuracy(game))} accuracy
       </p>
     </>
@@ -55,6 +81,7 @@ export default function BalloonGame() {
   const headingRef = useRef(null);
   const over = isBalloonGameOver(game);
   const playing = status === 'playing' && !over;
+  const level = balloonLevel(game.popped);
 
   useEffect(() => {
     if (!playing) return undefined;
@@ -95,7 +122,7 @@ export default function BalloonGame() {
   // Reads the input's new value, which works with on-screen keyboards as well.
   const handleChange = (event) => {
     if (!playing) return;
-    const next = [...event.target.value].reduce(pressBalloonKey, game);
+    const next = [...event.target.value].reduce((state, char) => pressBalloonKey(state, char), game);
     if (next === game) return;
     setGame(next);
     if (loadSettings().sound) playKeySound(next.incorrect === game.incorrect);
@@ -130,7 +157,7 @@ export default function BalloonGame() {
               ))}
             </span>
           </Stat>
-          <Stat label="Level">{balloonLevel(game.popped)}</Stat>
+          <Stat label="Level">{level}</Stat>
           <Stat label="Bonus">×{balloonMultiplier(game.streak)}</Stat>
         </dl>
         <button
@@ -146,6 +173,7 @@ export default function BalloonGame() {
 
       <div
         className="balloon-field mt-3"
+        data-slow={(playing && game.slowMs > 0) || undefined}
         onMouseDown={(event) => {
           if (!playing) return;
           event.preventDefault(); // keeps the keyboard with the game
@@ -172,21 +200,29 @@ export default function BalloonGame() {
         />
         {!over && status !== 'ready' && (
           <div className={status === 'paused' ? 'opacity-20' : ''}>
-            {game.balloons.map(({ id, letter, x, y }) => (
+            {game.balloons.map(({ id, letter, kind, x, y }) => (
               <div
                 key={id}
                 className="balloon"
-                data-late={y < LATE || undefined}
-                style={{ '--x': x, '--y': y, '--balloon': COLORS[id % COLORS.length] }}
+                data-kind={kind}
+                data-late={(y < LATE && (kind === 'plain' || kind === 'double')) || undefined}
+                style={{ '--x': x, '--y': y, '--color': COLORS[id % COLORS.length] }}
               >
-                {letter.toUpperCase()}
+                <BalloonFace kind={kind} letter={letter} />
               </div>
             ))}
-            {game.bursts.map(({ id, x, y, points }) => (
-              <div key={id} className="balloon balloon-burst" style={{ '--x': x, '--y': y }} aria-hidden="true">
-                +{points}
+            {game.bursts.map(({ id, kind, x, y, points }) => (
+              <div key={id} className="balloon balloon-burst" data-bad={kind === 'bomb' || undefined} style={{ '--x': x, '--y': y }} aria-hidden="true">
+                {burstText({ kind, points })}
               </div>
             ))}
+            {level > 1 && (
+              <p key={level} role="status" className="balloon-news">
+                <span className="block text-3xl font-bold text-accent">Level {level}</span>
+                {NEWS[level] ?? 'Faster!'}
+              </p>
+            )}
+            {game.livesLost > 0 && <div key={`hit-${game.livesLost}`} className="balloon-hit" aria-hidden="true" />}
           </div>
         )}
         {!playing && (
