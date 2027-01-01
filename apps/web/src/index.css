@@ -146,6 +146,10 @@
 }
 
 /* Shown at once from the static page, so it mustn't fade in again when the app takes over. */
+#root[data-static] button[aria-busy] {
+  opacity: 0.6;
+}
+
 #root[data-static] .animate-rise {
   animation: none;
 }

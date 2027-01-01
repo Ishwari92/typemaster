@@ -15,6 +15,28 @@
         const saved = JSON.parse(localStorage.getItem('typemaster:settings'));
         if (saved && saved.theme) document.documentElement.dataset.theme = saved.theme;
       } catch {}
+
+      // The page can be read before its buttons work. A button pressed in that time is
+      // remembered, and App presses its working copy as soon as there is one.
+      {
+        const nameOf = (button) => button.getAttribute('aria-label') || button.textContent;
+        let pressed = null;
+        const remember = ({ target }) => {
+          if (pressed) pressed.removeAttribute('aria-busy');
+          pressed = target.closest('button');
+          if (pressed) pressed.setAttribute('aria-busy', 'true');
+        };
+        addEventListener('click', remember, true);
+        window.replayEarlyClick = () => {
+          removeEventListener('click', remember, true);
+          if (!pressed) return;
+          const name = nameOf(pressed);
+          pressed = null;
+          // Saved progress can change a button. Pressing a different one would be worse than nothing.
+          const same = [...document.querySelectorAll('button')].filter((button) => nameOf(button) === name);
+          if (same.length === 1) same[0].click();
+        };
+      }
     </script>
   </head>
   <body>

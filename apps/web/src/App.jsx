@@ -1,5 +1,5 @@
 import { summarizeProgression } from '@typemaster/engine';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import ConsentNotice from './components/ConsentNotice.jsx';
 import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
@@ -37,6 +37,8 @@ export default function App() {
   const progression = useMemo(() => history && summarizeProgression(history), [history]);
   const level = progression?.level ?? null;
   const consent = useAnalyticsConsent();
+
+  useEffect(() => window.replayEarlyClick?.(), []); // see index.html
 
   const changeSetting = (key, value) => {
     updateSetting(key, value);
