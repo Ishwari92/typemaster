@@ -9,3 +9,5 @@ export { generatePractice, practiceFocus } from './generators/practice.js';
 export { WORDS } from './generators/words.js';
 export * from './progression/progression.js';
 export * from './game/balloons.js';
+export * from './lessons/keyboard.js';
+export * from './lessons/lesson.js';

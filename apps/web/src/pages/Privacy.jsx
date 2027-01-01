@@ -29,11 +29,11 @@ export default function Privacy() {
         <p>TypeMaster works without an account and never asks for your name or email address.</p>
         <h2>What stays on your device</h2>
         <p>
-          Your results, settings and any custom text are saved in this browser and are not sent to us. The saved results
+          Your results, lesson progress, settings and any custom text are saved in this browser and are not sent to us. The saved results
           include which keys and words you got wrong, which is how the statistics page finds your weak spots.
         </p>
         <p>
-          To delete your results, use the clear button on the <a href="/statistics">statistics page</a>. Clearing this
+          To delete your test results, use the clear button on the <a href="/statistics">statistics page</a>. Clearing this
           site's data in your browser removes everything.
         </p>
         <h2>Analytics</h2>

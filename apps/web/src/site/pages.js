@@ -173,7 +173,19 @@ export const PAGES = {
       { label: '25 easy words', config: words(25, { difficulty: 'easy' }) },
       { label: '30 seconds', config: time(30, { difficulty: 'easy' }) },
     ],
-    related: ['/learn/touch-typing-for-beginners', '/typing-practice', '/learn/how-to-practice-typing-daily', '/one-minute-typing-test'],
+    related: ['/typing-lessons', '/learn/touch-typing-for-beginners', '/typing-practice', '/one-minute-typing-test'],
+  },
+
+  '/typing-lessons': {
+    name: 'lessons',
+    file: 'lessons/typing-lessons',
+    label: 'Typing lessons',
+    title: 'Free Typing Lessons: Learn Touch Typing | TypeMaster',
+    description:
+      'Learn touch typing step by step: 26 free lessons from the home row to numbers, with a keyboard that shows which finger to use. No sign-up.',
+    heading: 'Typing lessons',
+    summary: 'Learn every key step by step, with the right finger for each.',
+    related: ['/learn/touch-typing-for-beginners', '/typing-test-for-beginners', '/balloon-typing-game', '/learn/how-to-practice-typing-daily'],
   },
 
   '/balloon-typing-game': {
@@ -297,7 +309,7 @@ export const NOT_FOUND = {
 };
 
 const pathsOf = (name) => Object.keys(PAGES).filter((path) => PAGES[path].name === name);
-export const LANDING_PATHS = [...pathsOf('landing'), ...pathsOf('game')];
+export const LANDING_PATHS = [...pathsOf('lessons'), ...pathsOf('landing'), ...pathsOf('game')];
 export const ARTICLE_PATHS = pathsOf('article');
 export const INDEXED_PATHS = Object.keys(PAGES).filter((path) => PAGES[path].index !== false);
 

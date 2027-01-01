@@ -88,3 +88,4 @@ export function createTestFor(config, { customText = '', previousId, weakSpots }
   const { words, separators } = parseText(source.text);
   return createTest(config, words, { separators, source });
 }
+export { COURSE_UNITS, LESSONS, lessonFingers, lessonLines } from './course.js';

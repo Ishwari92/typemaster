@@ -37,7 +37,7 @@ export const DEFAULT_CONFIG = {
   codeLanguage: 'javascript',
 };
 
-function read(key) {
+export function read(key) {
   try {
     return JSON.parse(localStorage.getItem(key));
   } catch {
@@ -45,7 +45,7 @@ function read(key) {
   }
 }
 
-function write(key, value) {
+export function write(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
     return true;

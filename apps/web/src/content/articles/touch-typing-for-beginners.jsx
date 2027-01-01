@@ -33,8 +33,8 @@ export default function Content() {
         <li><strong>Punctuation and numbers,</strong> once letters feel automatic.</li>
       </ol>
       <p>
-        To practice a step, open a <a href="/typing-practice">typing practice</a> page, choose <strong>Custom</strong> and paste in a
-        few lines that use only the keys you know.
+        The free <a href="/typing-lessons">typing lessons</a> follow this order. They add two keys at a time and show which finger to
+        use.
       </p>
       <h2>How to sit</h2>
       <ul>

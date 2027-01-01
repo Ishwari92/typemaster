@@ -90,7 +90,7 @@ export default function App() {
           <TypingTest config={config} onConfigChange={changeConfig} {...testProps} />
         )}
         {route === 'landing' && <Landing key={path} path={path} {...testProps} />}
-        {route === 'game' && contentOf(path)}
+        {(route === 'game' || route === 'lessons') && contentOf(path)}
         {route === 'article' && <Article path={path} />}
         {route === 'learn' && <Learn />}
         {route === 'privacy' && <Privacy />}

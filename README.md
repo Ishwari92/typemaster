@@ -7,6 +7,7 @@ A minimalist typing speed test that runs in the browser, with no account needed.
 - WPM, raw WPM, accuracy and consistency, with trends, personal bests and your most-missed keys
 - Weak-key practice, made of words with the keys you miss most
 - Levels, badges and unlockable themes
+- A touch typing course of 26 lessons, with a keyboard that shows the next key and finger
 - A balloon game for learning the letters
 - Works offline and can be installed as an app
 - Guides and tests for specific goals, readable by search engines without JavaScript
@@ -78,6 +79,10 @@ When you change an article in a meaningful way, set `updated`. The build (`apps/
 - **XP** = (correct / 5) × accuracy² × difficulty (Easy 0.8, Medium 1, Hard 1.25, Expert 1.5, code 1.25), up to 3,000 a day. Level n needs 100 × n^1.5 XP.
 - Both are worked out from the saved history each time, so clearing the history resets them.
 - Themes are listed in `apps/web/src/utils/themes.js`, with their colours in `index.css`.
+
+## Typing lessons
+
+The course is in `packages/content/src/course.js`: each lesson adds a few keys, and its text is made only of keys taught so far. The rules are in `packages/engine/src/lessons/`, the page in `apps/web/src/components/lessons/`. A lesson waits for the right key and is passed with 90% accuracy. The best result of each lesson is saved under its id, so ids must not change. Lessons don't count towards statistics or levels. The course and the finger guide are for US QWERTY.
 
 ## Balloon game
 

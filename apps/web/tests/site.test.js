@@ -21,7 +21,7 @@ test('titles and descriptions are unique and fit in search results', () => {
 });
 
 test('every content file belongs to a page, and every link leads to one', () => {
-  const files = ['landing', 'articles', 'game'].flatMap((dir) =>
+  const files = ['landing', 'articles', 'game', 'lessons'].flatMap((dir) =>
     readdirSync(new URL(`../src/content/${dir}/`, import.meta.url)).map((name) => `${dir}/${name.replace('.jsx', '')}`),
   );
   const used = Object.values(PAGES).map((p) => p.file).filter(Boolean);

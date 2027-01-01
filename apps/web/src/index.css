@@ -533,3 +533,126 @@
   0%, 80% { opacity: 1; }
   100% { opacity: 0; }
 }
+
+/* Typing lessons. The keyboard is smaller on low screens, so that it shows without scrolling. */
+.lesson-keyboard {
+  width: 100%;
+  max-width: clamp(25rem, 72svh, 42rem);
+  margin-inline: auto;
+}
+
+.lesson-line {
+  color: var(--untyped);
+  font: 400 clamp(1.125rem, 2.6vw, 1.5rem) / 1.5 var(--font-mono);
+  font-variant-ligatures: none;
+  white-space: pre-wrap;
+}
+
+.lesson-line[data-state='current'] {
+  color: var(--text);
+}
+
+.lesson-line[data-state='done'] {
+  color: var(--correct);
+}
+
+.lesson-char {
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.lesson-char[data-wrong] {
+  background: var(--wrong);
+  color: var(--bg);
+}
+
+.keyboard {
+  display: grid;
+  gap: clamp(2px, 0.6vw, 5px);
+  container-type: inline-size;
+}
+
+.keyboard-row {
+  display: flex;
+  gap: clamp(2px, 0.6vw, 5px);
+}
+
+.keyboard-row > * {
+  flex-basis: 0;
+  min-width: 0;
+}
+
+.keyboard-key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 6.1cqw;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--untyped);
+  font: 500 clamp(0.55rem, 2.2cqw, 0.875rem) / 1 var(--font-mono);
+}
+
+.keyboard-key[data-known] {
+  color: var(--text);
+}
+
+.keyboard-key[data-finger] {
+  background: var(--raised);
+  border-color: var(--muted);
+}
+
+.keyboard-key[data-next] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The bumps on F and J. */
+.keyboard-key[data-bump]::after {
+  content: '';
+  position: absolute;
+  bottom: 14%;
+  width: 28%;
+  height: 2px;
+  background: currentcolor;
+}
+
+/* Eight fingers and the thumbs, from left to right. */
+.fingers {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 6px;
+  height: 2.5rem;
+  margin-top: 0.75rem;
+}
+
+.fingers span {
+  width: 1.1rem;
+  height: 75%;
+  border: 1px solid var(--line);
+  border-radius: 999px 999px 4px 4px;
+}
+
+.fingers [data-finger-name$='ring'],
+.fingers [data-finger-name$='index'] {
+  height: 90%;
+}
+
+.fingers [data-finger-name$='middle'] {
+  height: 100%;
+}
+
+.fingers [data-finger-name='thumb'] {
+  width: 4rem;
+  height: 30%;
+  margin-inline: 6px;
+  border-radius: 999px;
+}
+
+.fingers [data-active] {
+  border-color: var(--accent);
+  background: var(--accent);
+}

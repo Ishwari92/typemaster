@@ -68,7 +68,10 @@ export default function Home({ history, onStart }) {
           ))}
         </div>
         <div className="flex flex-wrap items-baseline gap-x-6 border-t border-line py-3">
-          <h2 className="w-24 text-muted">Game</h2>
+          <h2 className="w-24 text-muted">Learn</h2>
+          <a href="/typing-lessons" className="flex min-h-11 items-center text-xl font-medium transition-colors hover:text-accent">
+            Typing lessons
+          </a>
           <a href="/balloon-typing-game" className="flex min-h-11 items-center text-xl font-medium transition-colors hover:text-accent">
             Pop balloons
           </a>
@@ -78,7 +81,7 @@ export default function Home({ history, onStart }) {
     <section className="mt-16">
       <h2 className="text-2xl font-bold tracking-tight">Find the right test</h2>
       <p className="mt-2 mb-6 max-w-prose text-muted">
-        Each one is set up for a different goal, and every result counts towards your statistics.
+        Each one is set up for a different goal, from the first keys to five minutes without a break.
       </p>
       <PageLinks paths={LANDING_PATHS} />
     </section>
