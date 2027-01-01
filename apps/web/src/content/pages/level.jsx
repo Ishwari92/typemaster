@@ -3,8 +3,8 @@ import {
 } from 'lucide-react';
 import { DAILY_XP_CAP, periodStart, practiceStreaks } from '@typemaster/engine';
 import { useState } from 'react';
-import { formatPeriod } from '../utils/format.js';
-import { THEMES, isUnlocked } from '../utils/themes.js';
+import { formatPeriod } from '../../utils/format.js';
+import { THEMES, isUnlocked } from '../../utils/themes.js';
 
 const ICONS = {
   'tests-1': Footprints, 'tests-50': Repeat, 'tests-500': Medal,

@@ -1,4 +1,5 @@
 import { CalendarCheck, ChartLine, Gamepad2, GraduationCap, House, Keyboard, Settings as SettingsIcon, Trophy } from 'lucide-react';
+import { sectionOf } from '../site/pages.js';
 import ThemeToggle from './ThemeToggle.jsx';
 
 const LINKS = [
@@ -9,7 +10,7 @@ const LINKS = [
   { path: '/statistics', label: 'Statistics', icon: ChartLine },
   // Phones have no room for more. There these are on the home page and in the footer.
   { path: '/typing-lessons', label: 'Lessons', icon: GraduationCap, className: 'max-lg:hidden' },
-  { path: '/balloon-typing-game', label: 'Game', icon: Gamepad2, className: 'max-md:hidden' },
+  { path: '/typing-games', label: 'Games', icon: Gamepad2, className: 'max-md:hidden' },
 ];
 
 export default function Header({ path, level, theme, onThemeChange, onOpenSettings }) {
@@ -29,7 +30,7 @@ export default function Header({ path, level, theme, onThemeChange, onOpenSettin
             href={target}
             aria-current={path === target ? 'page' : undefined}
             className={`flex min-h-11 items-center gap-2 rounded-md text-sm font-medium transition-colors sm:px-2.5 ${className} ${
-              path === target ? 'text-accent' : 'text-muted hover:text-text'
+              path === target || sectionOf(path) === target ? 'text-accent' : 'text-muted hover:text-text'
             }`}
           >
             <Icon size={16} aria-hidden="true" className="hidden lg:block" />

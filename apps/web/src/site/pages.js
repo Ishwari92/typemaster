@@ -40,6 +40,7 @@ export const PAGES = {
   },
   '/level': {
     name: 'level',
+    file: 'pages/level',
     label: 'Level',
     title: 'Your Level | TypeMaster',
     description: 'Your level, badges and themes.',
@@ -200,6 +201,50 @@ export const PAGES = {
     related: ['/learn/touch-typing-for-beginners', '/typing-test-for-beginners', '/balloon-typing-game', '/learn/how-to-practice-typing-daily'],
   },
 
+  '/typing-games': {
+    name: 'games',
+    file: 'game/typing-games',
+    label: 'Typing games',
+    title: 'Free Typing Games: Learn to Type by Playing | TypeMaster',
+    description:
+      'Four free typing games: pop balloons, fight bosses with words, race a ghost and type from memory. Play in your browser, no sign-up.',
+    heading: 'Typing games',
+    summary: 'All four games, and which one to start with.',
+    related: ['/daily-typing-challenge', '/typing-lessons'],
+  },
+  '/typing-boss-battle': {
+    name: 'game',
+    file: 'game/typing-boss-battle',
+    label: 'Boss battle',
+    title: 'Typing Boss Battle: Fight with Words | TypeMaster',
+    description:
+      'Fight five bosses by typing. Choose between an attack word and a block word before the next strike lands. A free typing game, no sign-up.',
+    heading: 'Boss battle',
+    summary: 'Type one word to attack, or another to block the strike.',
+    related: ['/ghost-typing-race', '/typing-memory-game', '/balloon-typing-game', '/typing-practice'],
+  },
+  '/ghost-typing-race': {
+    name: 'game',
+    file: 'game/ghost-typing-race',
+    label: 'Ghost race',
+    title: 'Ghost Typing Race: Beat Your Best or a Friend | TypeMaster',
+    description:
+      'Race the ghost of your fastest run, or send a friend a link to race it on the same words. A free typing race, no sign-up.',
+    heading: 'Ghost race',
+    summary: 'Race your best run, or send a friend a link to race you.',
+    related: ['/typing-boss-battle', '/typing-memory-game', '/balloon-typing-game', '/one-minute-typing-test'],
+  },
+  '/typing-memory-game': {
+    name: 'game',
+    file: 'game/typing-memory-game',
+    label: 'Memory typing game',
+    title: 'Typing Memory Game: Look, Then Type | TypeMaster',
+    description:
+      'A phrase appears for a moment, then you type it from memory. Each round adds a word. A free memory and typing game, no sign-up.',
+    heading: 'Memory typing',
+    summary: 'Type a phrase after it disappears. It grows every round.',
+    related: ['/typing-boss-battle', '/ghost-typing-race', '/balloon-typing-game', '/english-typing-test'],
+  },
   '/balloon-typing-game': {
     name: 'game',
     file: 'game/balloon-typing-game',
@@ -209,7 +254,7 @@ export const PAGES = {
       'A free balloon typing game for learning the keys. Press the letter on each balloon to pop it before it reaches the top. No sign-up.',
     heading: 'Balloon typing game',
     summary: 'Pop rising balloons by pressing the letter on each one.',
-    related: ['/typing-test-for-beginners', '/typing-practice', '/learn/touch-typing-for-beginners', '/typing-accuracy-test'],
+    related: ['/typing-boss-battle', '/ghost-typing-race', '/typing-memory-game', '/learn/touch-typing-for-beginners'],
   },
 
   '/learn': {
@@ -218,54 +263,6 @@ export const PAGES = {
     title: 'Learn to Type Faster and More Accurately | TypeMaster',
     description:
       'Short, practical guides to typing: how WPM is worked out, what a good score looks like, touch typing, accuracy and daily practice.',
-  },
-  '/learn/how-to-improve-typing-speed': {
-    name: 'article',
-    file: 'articles/how-to-improve-typing-speed',
-    label: 'How to improve typing speed',
-    title: 'How to Improve Typing Speed: A Practical Plan | TypeMaster',
-    description:
-      'Find out what is slowing you down, fix it, then build speed. A practical plan for typing faster without losing accuracy.',
-    heading: 'How to improve typing speed',
-    summary: 'Find what slows you down, fix it, then push the pace.',
-    published: '2026-12-27',
-    related: ['/typing-practice', '/learn/how-to-improve-typing-accuracy', '/learn/how-to-practice-typing-daily'],
-  },
-  '/learn/what-is-a-good-wpm-score': {
-    name: 'article',
-    file: 'articles/what-is-a-good-wpm-score',
-    label: 'What is a good WPM score?',
-    title: 'What Is a Good WPM Score? | TypeMaster',
-    description:
-      'What 30, 40, 60 and 80 WPM mean in practice: how long an email takes at each speed, and how to set a target that suits your work.',
-    heading: 'What is a good WPM score?',
-    summary: 'What each speed means for real work, and how to set a target.',
-    published: '2026-12-27',
-    related: ['/typing-speed-test', '/learn/how-to-calculate-words-per-minute', '/learn/how-to-improve-typing-speed'],
-  },
-  '/learn/how-to-calculate-words-per-minute': {
-    name: 'article',
-    file: 'articles/how-to-calculate-words-per-minute',
-    label: 'How to calculate words per minute',
-    title: 'How to Calculate Words Per Minute (WPM) | TypeMaster',
-    description:
-      'The WPM formula with worked examples: why a word is five characters, how net and raw WPM differ, and why sites give different scores.',
-    heading: 'How to calculate words per minute',
-    summary: 'The formula, with worked examples for net and raw WPM.',
-    published: '2026-12-27',
-    related: ['/one-minute-typing-test', '/learn/what-is-a-good-wpm-score', '/typing-accuracy-test'],
-  },
-  '/learn/how-to-improve-typing-accuracy': {
-    name: 'article',
-    file: 'articles/how-to-improve-typing-accuracy',
-    label: 'How to improve typing accuracy',
-    title: 'How to Improve Typing Accuracy | TypeMaster',
-    description:
-      'Most typing mistakes come from a few keys and a few habits. How to spot yours, slow down usefully and make accurate typing automatic.',
-    heading: 'How to improve typing accuracy',
-    summary: 'Spot the few habits behind most of your mistakes.',
-    published: '2026-12-27',
-    related: ['/typing-accuracy-test', '/learn/touch-typing-for-beginners', '/learn/how-to-improve-typing-speed'],
   },
   '/learn/touch-typing-for-beginners': {
     name: 'article',
@@ -277,6 +274,7 @@ export const PAGES = {
     heading: 'Touch typing for beginners',
     summary: 'Which finger presses which key, and what to learn first.',
     published: '2026-12-27',
+    updated: '2027-01-01',
     related: ['/typing-test-for-beginners', '/learn/how-to-practice-typing-daily', '/typing-practice'],
   },
   '/learn/how-to-practice-typing-daily': {
@@ -289,7 +287,60 @@ export const PAGES = {
     heading: 'How to practice typing daily',
     summary: 'A 10 minute routine, and how to keep it going.',
     published: '2026-12-27',
+    updated: '2027-01-01',
     related: ['/typing-practice', '/one-minute-typing-test', '/learn/how-to-improve-typing-speed'],
+  },
+  '/learn/how-to-improve-typing-accuracy': {
+    name: 'article',
+    file: 'articles/how-to-improve-typing-accuracy',
+    label: 'How to improve typing accuracy',
+    title: 'How to Improve Typing Accuracy | TypeMaster',
+    description:
+      'Most typing mistakes come from a few keys and a few habits. How to spot yours, slow down usefully and make accurate typing automatic.',
+    heading: 'How to improve typing accuracy',
+    summary: 'Spot the few habits behind most of your mistakes.',
+    published: '2026-12-27',
+    updated: '2027-01-01',
+    related: ['/typing-accuracy-test', '/learn/touch-typing-for-beginners', '/learn/how-to-improve-typing-speed'],
+  },
+  '/learn/how-to-improve-typing-speed': {
+    name: 'article',
+    file: 'articles/how-to-improve-typing-speed',
+    label: 'How to improve typing speed',
+    title: 'How to Improve Typing Speed: A Practical Plan | TypeMaster',
+    description:
+      'Find out what is slowing you down, fix it, then build speed. A practical plan for typing faster without losing accuracy.',
+    heading: 'How to improve typing speed',
+    summary: 'Find what slows you down, fix it, then push the pace.',
+    published: '2026-12-27',
+    updated: '2027-01-01',
+    related: ['/typing-practice', '/learn/how-to-improve-typing-accuracy', '/learn/how-to-practice-typing-daily'],
+  },
+  '/learn/how-to-calculate-words-per-minute': {
+    name: 'article',
+    file: 'articles/how-to-calculate-words-per-minute',
+    label: 'How to calculate words per minute',
+    title: 'How to Calculate Words Per Minute (WPM) | TypeMaster',
+    description:
+      'The WPM formula with worked examples: why a word is five characters, how net and raw WPM differ, and why sites give different scores.',
+    heading: 'How to calculate words per minute',
+    summary: 'The formula, with worked examples for net and raw WPM.',
+    published: '2026-12-27',
+    updated: '2027-01-01',
+    related: ['/one-minute-typing-test', '/learn/what-is-a-good-wpm-score', '/typing-accuracy-test'],
+  },
+  '/learn/what-is-a-good-wpm-score': {
+    name: 'article',
+    file: 'articles/what-is-a-good-wpm-score',
+    label: 'What is a good WPM score?',
+    title: 'What Is a Good WPM Score? | TypeMaster',
+    description:
+      'What 30, 40, 60 and 80 WPM mean in practice: how long an email takes at each speed, and how to set a target that suits your work.',
+    heading: 'What is a good WPM score?',
+    summary: 'What each speed means for real work, and how to set a target.',
+    published: '2026-12-27',
+    updated: '2027-01-01',
+    related: ['/typing-speed-test', '/learn/how-to-calculate-words-per-minute', '/learn/how-to-improve-typing-speed'],
   },
   '/learn/best-typing-exercises-for-programmers': {
     name: 'article',
@@ -301,6 +352,7 @@ export const PAGES = {
     heading: 'Best typing exercises for programmers',
     summary: 'Drills for brackets, operators and naming styles.',
     published: '2026-12-27',
+    updated: '2027-01-01',
     related: ['/coding-typing-test', '/typing-accuracy-test', '/learn/how-to-improve-typing-accuracy'],
   },
 
@@ -322,7 +374,8 @@ export const NOT_FOUND = {
 };
 
 const pathsOf = (name) => Object.keys(PAGES).filter((path) => PAGES[path].name === name);
-export const LANDING_PATHS = [...pathsOf('daily'), ...pathsOf('lessons'), ...pathsOf('landing'), ...pathsOf('game')];
+export const LANDING_PATHS = [...pathsOf('daily'), ...pathsOf('lessons'), ...pathsOf('landing'), ...pathsOf('games'), ...pathsOf('game')];
+export const GAME_PATHS = pathsOf('game');
 export const ARTICLE_PATHS = pathsOf('article');
 export const INDEXED_PATHS = Object.keys(PAGES).filter((path) => PAGES[path].index !== false);
 
@@ -330,8 +383,11 @@ export const INDEXED_PATHS = Object.keys(PAGES).filter((path) => PAGES[path].ind
 export const normalizePath = (path) => path.replace(/\/+$/, '') || '/';
 export const pageAt = (path) => (Object.hasOwn(PAGES, path) ? PAGES[path] : NOT_FOUND);
 
+/** The overview page a page belongs to. */
+export const sectionOf = (path) => ({ article: '/learn', game: '/typing-games' })[pageAt(path).name];
+
 /** The pages above this one, then itself. */
 export function breadcrumbs(path) {
-  const trail = pageAt(path).name === 'article' ? ['/', '/learn', path] : ['/', path];
+  const trail = ['/', sectionOf(path), path].filter(Boolean);
   return trail.map((step) => ({ path: step, label: PAGES[step].label }));
 }

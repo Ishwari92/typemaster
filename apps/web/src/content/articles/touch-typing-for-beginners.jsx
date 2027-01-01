@@ -1,3 +1,8 @@
+import FingerMap from '../../components/lessons/FingerMap.jsx';
+import Shot from '../../components/Shot.jsx';
+import homeRow from '../../images/lesson-home-row.webp';
+import nextKey from '../../images/lesson-next-key.webp';
+
 export default function Content() {
   return (
     <>
@@ -10,8 +15,12 @@ export default function Content() {
         Put your left fingers on A, S, D and F, and your right fingers on J, K, L and the semicolon key. Rest your thumbs on the space
         bar. The bumps on F and J let your index fingers find their place by touch. After every key, your fingers come back here.
       </p>
+      <Shot src={homeRow} height={330} alt="The keyboard with A, S, D, F, J, K, L and semicolon in yellow. F and J are marked L and R.">
+        The home row. L and R mark the keys for your left and right index finger.
+      </Shot>
       <h2>Which finger presses which key</h2>
       <p>This is for the QWERTY layout used for US English. Other layouts move some letters, but the fingers keep their columns.</p>
+      <FingerMap />
       <div className="table">
         <table>
           <thead><tr><th scope="col">Finger</th><th scope="col">Left hand</th><th scope="col">Right hand</th></tr></thead>
@@ -36,6 +45,9 @@ export default function Content() {
         The free <a href="/typing-lessons">typing lessons</a> follow this order. They add two keys at a time and show which finger to
         use.
       </p>
+      <Shot src={nextKey} height={470} alt="A typing lesson with its text, the name of the finger and the next key marked 1, 2 and 3">
+        In a lesson you see the text (1), the finger to use (2) and the key it presses (3).
+      </Shot>
       <h2>How to sit</h2>
       <ul>
         <li>Feet flat, back supported, shoulders relaxed.</li>

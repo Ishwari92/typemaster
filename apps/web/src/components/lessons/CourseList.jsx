@@ -23,8 +23,8 @@ function LessonRow({ lesson, result, onOpen }) {
   );
 }
 
-/** Every lesson, with the best result for each. Any of them can be opened. */
-export default function CourseList({ results, onOpen }) {
+/** Every lesson, with the best result for each. Any of them can be opened. `guide` goes between the start button and the list. */
+export default function CourseList({ results, onOpen, guide }) {
   const done = LESSONS.filter(({ id }) => passed(results[id])).length;
   const next = LESSONS.find(({ id }) => !passed(results[id]));
   return (
@@ -39,6 +39,7 @@ export default function CourseList({ results, onOpen }) {
           {done === LESSONS.length ? 'You have passed every lesson.' : `${done} of ${LESSONS.length} passed`}
         </p>
       </div>
+      <div className="mt-8">{guide}</div>
       <div className="mt-10 grid items-start gap-x-12 gap-y-10 md:grid-cols-2">
         {COURSE_UNITS.map((unit) => (
           <section key={unit}>

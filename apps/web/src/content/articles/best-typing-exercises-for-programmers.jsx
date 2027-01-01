@@ -1,3 +1,6 @@
+import Shot from '../../components/Shot.jsx';
+import code from '../../images/code-test.webp';
+
 export default function Content() {
   return (
     <>
@@ -37,6 +40,9 @@ export default function Content() {
         JavaScript, Python, Java and SQL. Press Enter at the end of each line, as in your editor. Repeat the same language for a few
         days before you switch.
       </p>
+      <Shot src={code} height={470} alt="A JavaScript snippet in the coding typing test">
+        The <a href="/coding-typing-test">coding typing test</a>. Press Enter at each arrow, and the next line is indented for you.
+      </Shot>
       <h2>6. Your own code</h2>
       <p>
         The best material is what you write every day. Paste in a function from your own project (it stays in your browser) and type it

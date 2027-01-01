@@ -1,3 +1,6 @@
+import Shot from '../../components/Shot.jsx';
+import exercises from '../../images/practice-exercises.webp';
+
 export default function Content() {
   return (
     <>
@@ -22,6 +25,9 @@ export default function Content() {
         Take a single <a href="/one-minute-typing-test">1 minute typing test</a>. Just one. Repeating it until the score looks good
         measures your luck, not your progress.
       </p>
+      <Shot src={exercises} height={360} alt="The typing practice page, with its row of exercises marked">
+        On the <a href="/typing-practice">typing practice</a> page, choose the exercise for today in this row (1).
+      </Shot>
       <h2>A week of practice</h2>
       <div className="table">
         <table>

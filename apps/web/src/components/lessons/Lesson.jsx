@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, List, RotateCcw } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, List, RotateCcw } from 'lucide-react';
 import { lessonFingers, lessonLines } from '@typemaster/content';
 import { LESSON_PASS, createLesson, expectedChar, pressLessonKey, strokeFor, summarizeLesson } from '@typemaster/engine';
 import { formatAccuracy, keyName } from '../../utils/format.js';
@@ -67,13 +67,30 @@ function Summary({ summary, lesson, next, headingRef, onRepeat, onNext, onClose 
   );
 }
 
+function Step({ lesson, label, icon: Icon, onOpen }) {
+  return (
+    <button
+      type="button"
+      disabled={!lesson}
+      onClick={() => onOpen(lesson)}
+      aria-label={lesson ? `${label}: ${lesson.title}` : label}
+      title={lesson ? `${label}: ${lesson.title}` : label}
+      className="grid size-11 place-items-center rounded-md border border-line transition hover:enabled:border-muted disabled:opacity-30"
+    >
+      <Icon size={20} aria-hidden="true" />
+    </button>
+  );
+}
+
 /** One lesson, from its first key to its result. */
-export default function Lesson({ lesson, next, onFinish, onNext, onClose }) {
+export default function Lesson({ lesson, previous, next, onFinish, onOpen, onClose }) {
   const [state, setState] = useState(() => createLesson(lessonLines(lesson)));
   const [focused, setFocused] = useState(false);
   const inputRef = useRef(null);
   const headingRef = useRef(null);
   const { finished } = state;
+  const total = state.lines.reduce((sum, { length }) => sum + length, 0);
+  const typed = state.lines.slice(0, state.line).reduce((sum, { length }) => sum + length, 0) + state.index;
   const stroke = finished ? null : strokeFor(expectedChar(state));
 
   useEffect(() => {
@@ -115,7 +132,13 @@ export default function Lesson({ lesson, next, onFinish, onNext, onClose }) {
           <p className="text-sm text-muted">Lesson {lesson.number}, {lesson.unit}</p>
           <h1 className="text-3xl font-bold tracking-tight">{lesson.title}</h1>
         </div>
-        {!finished && <Button icon={List} onClick={onClose}>All lessons</Button>}
+        {!finished && (
+          <nav aria-label="Lessons" className="flex gap-2">
+            <Step lesson={previous} label="Previous lesson" icon={ChevronLeft} onOpen={onOpen} />
+            <Button icon={List} onClick={onClose}>All lessons</Button>
+            <Step lesson={next} label="Next lesson" icon={ChevronRight} onOpen={onOpen} />
+          </nav>
+        )}
       </div>
       {finished ? (
         <Summary
@@ -124,7 +147,7 @@ export default function Lesson({ lesson, next, onFinish, onNext, onClose }) {
           next={next}
           headingRef={headingRef}
           onRepeat={repeat}
-          onNext={onNext}
+          onNext={() => onOpen(next)}
           onClose={onClose}
         />
       ) : (
@@ -140,8 +163,14 @@ export default function Lesson({ lesson, next, onFinish, onNext, onClose }) {
             </ul>
           )}
           <p className="mt-2 hidden text-sm text-muted pointer-coarse:block">These lessons are made for a full keyboard, not a phone's.</p>
+          <div className="mt-3 flex items-center gap-3 text-sm text-muted">
+            <div role="progressbar" aria-label="Progress in this lesson" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((typed / total) * 100)} className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
+              <div className="h-full rounded-full bg-accent" style={{ width: `${(typed / total) * 100}%` }} />
+            </div>
+            <span className="tabular-nums">Line {state.line + 1} of {state.lines.length}</span>
+          </div>
           <div
-            className="relative mt-4"
+            className="relative mt-3"
             onMouseDown={(event) => {
               event.preventDefault(); // keeps the keyboard with the lesson
               inputRef.current.focus({ preventScroll: true });

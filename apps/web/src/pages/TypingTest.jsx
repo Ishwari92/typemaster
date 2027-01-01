@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { Repeat, RotateCcw } from 'lucide-react';
 import Button from '../components/Button.jsx';
 import CustomTextDialog from '../components/CustomTextDialog.jsx';
 import Results from '../components/Results.jsx';
@@ -26,7 +26,7 @@ export default function TypingTest({ embedded = false, config, onConfigChange, s
   const [editing, setEditing] = useState(false);
   const paused = covered || editing;
   const test = useTypingTest(config, customText, weakSpots);
-  const { id, source, status, result, details, live, restart } = test;
+  const { id, source, status, result, details, live, restart, repeat } = test;
   const inputRef = useRef(null);
   const restartRef = useRef(null);
   const [active, setActive] = useState(true);
@@ -107,11 +107,13 @@ export default function TypingTest({ embedded = false, config, onConfigChange, s
     };
   }, [status]);
 
-  const restartByHand = () => {
+  const startAgain = (begin) => {
     if (running) trackTestRestarted(id, test.config, 'running');
     if (result) trackTestRestarted(id, result.config, 'results');
-    restart();
+    begin();
   };
+  const restartByHand = () => startAgain(() => restart());
+  const repeatByHand = () => startAgain(repeat);
 
   const changeConfig = (next) => {
     if (next.mode === 'custom' && !customText) {
@@ -151,6 +153,7 @@ export default function TypingTest({ embedded = false, config, onConfigChange, s
         weakKeys={canPractice ? focus.keys : null}
         onPractice={() => changeConfig({ ...test.config, mode: 'weak' })}
         onRestart={restartByHand}
+        onRepeat={repeatByHand}
         heading={Heading}
       />
     );
@@ -186,6 +189,7 @@ export default function TypingTest({ embedded = false, config, onConfigChange, s
         <Source source={source} />
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Button ref={restartRef} icon={RotateCcw} onClick={restartByHand}>Restart</Button>
+          {running && <Button icon={Repeat} onClick={repeatByHand}>Repeat same text</Button>}
           <p className="hidden text-sm text-muted sm:block">
             <Key>Tab</Key> then <Key>Enter</Key> to restart
           </p>

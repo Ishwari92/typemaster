@@ -528,7 +528,8 @@
     animation: news-still 2.2s both !important;
   }
 
-  .balloon-hit {
+  .balloon-hit,
+  .boss-damage {
     display: none;
   }
 }
@@ -680,4 +681,225 @@
 
 .daily-square[data-level='2'] {
   background: var(--wrong);
+}
+
+/* The other games. */
+.game-field {
+  position: relative;
+  height: clamp(23rem, 62svh, 32rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+@media (width < 40rem) {
+  .game-field {
+    height: clamp(19rem, 50svh, 26rem);
+  }
+}
+
+.memory-field {
+  height: 23rem;
+}
+
+.boss-word {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--raised);
+  padding: 0.6rem 0.25rem;
+}
+
+.boss-word[data-active] {
+  border-color: var(--accent);
+}
+
+.boss-word[data-urgent] {
+  border-color: var(--wrong);
+}
+
+.boss-shake {
+  animation: shake 260ms ease-out;
+}
+
+.boss-damage {
+  position: absolute;
+  top: 20%;
+  left: 62%;
+  color: var(--wrong);
+  font: 700 2rem / 1 var(--font-mono);
+  pointer-events: none;
+  animation: damage 800ms ease-out both;
+}
+
+.boss-damage[data-kind='block'] {
+  color: var(--correct);
+  font-size: 1.25rem;
+}
+
+@keyframes shake {
+  25% { transform: translateX(-8px) rotate(-3deg); }
+  60% { transform: translateX(6px) rotate(2deg); }
+}
+
+@keyframes damage {
+  to { opacity: 0; transform: translateY(-2rem); }
+}
+
+.race-lane {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.race-track {
+  position: relative;
+  height: 2.75rem;
+  border-radius: 8px;
+  background: var(--raised);
+  background-image: repeating-linear-gradient(90deg, var(--line) 0 14px, transparent 14px 28px);
+  background-position: 0 50%;
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+  container-type: inline-size;
+}
+
+.race-runner {
+  position: absolute;
+  top: 0.375rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: var(--muted);
+  color: var(--bg);
+  transform: translateX(calc(var(--at) * (100cqw - 4.25rem)));
+}
+
+.race-lane[data-you] .race-runner {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.race-flag {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.4rem;
+  color: var(--muted);
+}
+
+.race-text {
+  color: var(--untyped);
+  font: 400 clamp(1.25rem, 3vw, 1.625rem) / 1.6 var(--font-mono);
+  font-variant-ligatures: none;
+}
+
+.race-next {
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.memory-phrase {
+  font: 600 clamp(1.375rem, 4vw, 2rem) / 1.35 var(--font-mono);
+}
+
+.memory-timer {
+  width: min(100%, 20rem);
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: run-out var(--time) linear both;
+}
+
+@keyframes run-out {
+  to { transform: scaleX(0); }
+}
+
+@media (max-width: 30rem) {
+  .race-lane {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}
+
+/* Pictures of the app, and the map of fingers. */
+.shot {
+  width: 100%;
+}
+
+.shot img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.shot figcaption {
+  margin-top: 0.6em;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.prose :is(h2, h3)[id] {
+  scroll-margin-top: 1.5rem;
+}
+
+.finger-map {
+  container-type: inline-size;
+}
+
+.finger-row {
+  display: flex;
+  gap: 0.8cqw;
+  margin-bottom: 0.8cqw;
+  padding-left: calc(var(--indent) * 6.6cqw);
+}
+
+.finger-row span {
+  display: grid;
+  place-items: center;
+  width: 5.9cqw;
+  height: 5.9cqw;
+  border-radius: 5px;
+  color: #16130f;
+  font: 700 clamp(0.6rem, 2.4cqw, 1rem) / 1 var(--font-mono);
+}
+
+.finger-row [data-bump] {
+  box-shadow: inset 0 -3px #16130f;
+}
+
+[data-finger='index']:is(i, .finger-row *) { background: #f2a65a; }
+[data-finger='middle']:is(i, .finger-row *) { background: #8cc7e8; }
+[data-finger='ring']:is(i, .finger-row *) { background: #a9d36f; }
+[data-finger='little']:is(i, .finger-row *) { background: #f29fb7; }
+
+.prose .finger-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .finger-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.finger-legend i {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 4px;
 }

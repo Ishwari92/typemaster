@@ -1,3 +1,6 @@
+import Shot from '../../components/Shot.jsx';
+import setup from '../../images/test-setup.webp';
+
 export default function Content() {
   return (
     <>
@@ -46,6 +49,9 @@ export default function Content() {
         your score on five minutes of real sentences. Neither is wrong. They measure different things, so compare a result only with
         others from the same kind of test.
       </p>
+      <Shot src={setup} height={440} alt="The typing test with its options for time, words, text, language and difficulty">
+        To compare scores fairly, keep these options the same each time.
+      </Shot>
       <h2>Setting your own target</h2>
       <ol>
         <li>Take a <a href="/one-minute-typing-test">1 minute typing test</a> three times and note the middle score.</li>

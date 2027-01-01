@@ -4,10 +4,38 @@ import Breadcrumbs from '../../components/Breadcrumbs.jsx';
 import PageLinks from '../../components/PageLinks.jsx';
 import CourseList from '../../components/lessons/CourseList.jsx';
 import Lesson from '../../components/lessons/Lesson.jsx';
+import StepGuide from '../../components/StepGuide.jsx';
+import choose from '../../images/lesson-choose.webp';
+import homeRow from '../../images/lesson-home-row.webp';
+import nextKey from '../../images/lesson-next-key.webp';
+import pass from '../../images/lesson-pass.webp';
 import { PAGES } from '../../site/pages.js';
 import { loadLessons, saveLesson } from '../../utils/lessonStorage.js';
 
 const PATH = '/typing-lessons';
+
+const STEPS = [
+  {
+    title: 'Choose a lesson',
+    text: 'Press the yellow button (1) to start where you left off, or open any lesson in the list (2).',
+    src: choose, height: 470, alt: 'The lessons page, with the start button and the list of lessons marked',
+  },
+  {
+    title: 'Place your fingers',
+    text: 'Left hand on A, S, D and F. Right hand on J, K, L and ;. Feel for the small bumps on F and J: your index fingers go there.',
+    src: homeRow, height: 330, alt: 'The keyboard with the eight home keys in yellow, and F and J marked for the left and right index finger',
+  },
+  {
+    title: 'Follow the yellow key',
+    text: 'The yellow letter in the text (1) is next. The line below the text names the finger (2), and the keyboard shows where the key is (3).',
+    src: nextKey, height: 470, alt: 'A lesson, with the text, the name of the finger and the next key marked',
+  },
+  {
+    title: 'Pass and go on',
+    text: 'With 90% accuracy you pass, and Next lesson (1) takes you on. If not, repeat it a little slower.',
+    src: pass, height: 400, alt: 'The result of a passed lesson, with the button for the next lesson marked',
+  },
+];
 
 export default function TypingLessons() {
   const [results, setResults] = useState(loadLessons);
@@ -19,9 +47,10 @@ export default function TypingLessons() {
       <Lesson
         key={open.id}
         lesson={open}
+        previous={LESSONS[open.number - 2]}
         next={next}
         onFinish={(result) => setResults(saveLesson(open.id, result))}
-        onNext={() => setOpen(next)}
+        onOpen={setOpen}
         onClose={() => setOpen(null)}
       />
     );
@@ -34,7 +63,7 @@ export default function TypingLessons() {
       <p className="mt-3 max-w-prose text-lg text-muted">
         Learn to type without looking, two keys at a time. Each lesson takes a few minutes and shows which finger to use.
       </p>
-      <CourseList results={results} onOpen={setOpen} />
+      <CourseList results={results} onOpen={setOpen} guide={<StepGuide title="How to use the lessons" steps={STEPS} />} />
       <div className="prose mt-16">
         <h2>How a lesson works</h2>
         <ul>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChartLine, RotateCcw, Share2, Target } from 'lucide-react';
+import { ChartLine, Repeat, RotateCcw, Share2, Target } from 'lucide-react';
 import Button from './Button.jsx';
 import Source from './Source.jsx';
 import { navigate } from '../site/router.js';
@@ -71,7 +71,7 @@ function Practiced({ keys, chars }) {
   );
 }
 
-export default function Results({ result, source, details, best, gained, weakKeys, onPractice, onRestart, heading: Heading = 'h1' }) {
+export default function Results({ result, source, details, best, gained, weakKeys, onPractice, onRestart, onRepeat, heading: Heading = 'h1' }) {
   const headingRef = useRef(null);
   const [message, setMessage] = useState('');
 
@@ -115,7 +115,8 @@ export default function Results({ result, source, details, best, gained, weakKey
       <Source source={source} className="mt-8" />
 
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-        <Button variant="primary" icon={RotateCcw} onClick={onRestart}>Restart test</Button>
+        <Button variant="primary" icon={RotateCcw} onClick={onRestart}>{result.config.mode === 'custom' ? 'Restart test' : 'New test'}</Button>
+        {result.config.mode !== 'custom' && <Button icon={Repeat} onClick={onRepeat}>Repeat same text</Button>}
         {weakKeys && <Button icon={Target} onClick={onPractice}>Practice weak keys</Button>}
         <Button icon={Share2} onClick={share}>Share results</Button>
         <Button icon={ChartLine} onClick={() => navigate('/statistics')}>View statistics</Button>

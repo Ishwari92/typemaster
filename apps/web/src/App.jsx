@@ -11,7 +11,6 @@ import Home from './pages/Home.jsx';
 import Landing from './pages/Landing.jsx';
 import Leaderboard from './pages/Leaderboard.jsx';
 import Learn from './pages/Learn.jsx';
-import Level from './pages/Level.jsx';
 import NotFound from './pages/NotFound.jsx';
 import TypingTest from './pages/TypingTest.jsx';
 import { usePwa } from './hooks/usePwa.js';
@@ -91,7 +90,7 @@ export default function App() {
           <TypingTest config={config} onConfigChange={changeConfig} {...testProps} />
         )}
         {route === 'landing' && <Landing key={path} path={path} {...testProps} />}
-        {['game', 'lessons', 'privacy'].includes(route) && contentOf(path)}
+        {['game', 'games', 'lessons', 'privacy'].includes(route) && contentOf(path)}
         {route === 'daily' && contentOf(path) && cloneElement(contentOf(path), testProps)}
         {route === 'article' && <Article path={path} />}
         {route === 'learn' && <Learn />}
@@ -108,9 +107,8 @@ export default function App() {
             onClear={clearProgress}
           />
         )}
-        {route === 'level' && history && (
-          <Level history={history} progression={progression} theme={settings.theme} onThemeChange={setTheme} />
-        )}
+        {route === 'level' && history && contentOf(path) &&
+          cloneElement(contentOf(path), { history, progression, theme: settings.theme, onThemeChange: setTheme })}
       </main>
       {route !== 'test' && !waiting && <Footer />}
       {updateReady && route !== 'test' && <UpdateNotice />}

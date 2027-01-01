@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import {
-  analyzeTest, buildResult, calculateAccuracy, calculateConsistency, calculateWpm, countCorrect, moreWords, needsMoreWords, timeLimit, typingReducer,
+  analyzeTest, buildResult, calculateAccuracy, calculateConsistency, calculateWpm, countCorrect, createTest, moreWords, needsMoreWords, timeLimit, typingReducer,
 } from '@typemaster/engine';
 import { createTestFor } from '@typemaster/content';
 import { useTimer } from './useTimer.js';
@@ -59,6 +59,12 @@ export function useTypingTest(initialConfig, initialText, weakSpots) {
     [config, source, weakSpots],
   );
 
+  /** The same words once more, for practice. */
+  const repeat = useCallback(
+    () => dispatch({ type: 'reset', test: createTest(config, state.words, { separators: state.separators, source, wordOptions: state.wordOptions }) }),
+    [config, source, state.words, state.separators, state.wordOptions],
+  );
+
   return {
     id: state.id,
     config,
@@ -82,5 +88,6 @@ export function useTypingTest(initialConfig, initialText, weakSpots) {
     backspace,
     deleteWord,
     restart,
+    repeat,
   };
 }

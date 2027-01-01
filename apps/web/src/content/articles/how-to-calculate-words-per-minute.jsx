@@ -1,3 +1,6 @@
+import Shot from '../../components/Shot.jsx';
+import result from '../../images/test-result.webp';
+
 export default function Content() {
   return (
     <>
@@ -29,6 +32,9 @@ export default function Content() {
         <strong>Raw WPM</strong> counts everything you typed. It shows how fast your fingers move. <strong>Net WPM</strong> takes
         mistakes into account, so it is closer to useful speed. When someone gives a single figure, it should be net.
       </p>
+      <Shot src={result} height={430} alt="A test result with net WPM, raw WPM and accuracy marked 1, 2 and 3">
+        In your result: net WPM (1), raw WPM (2) and accuracy (3). The closer 1 and 2 are, the fewer mistakes you made.
+      </Shot>
       <h2>Why sites disagree</h2>
       <ul>
         <li>

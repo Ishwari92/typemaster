@@ -2,8 +2,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-// For hosts and search engines, not for people using the app offline.
-const NOT_FOR_VISITORS = /^(sw\.js|_redirects|404\.html|robots\.txt|sitemap\.xml|og\.png|google\w+\.html)$/;
+// For hosts and search engines, not for people using the app offline. Pictures
+// (.webp) would double the download of every update, so they need a connection.
+const NOT_FOR_VISITORS = /^(sw\.js|_redirects|404\.html|robots\.txt|sitemap\.xml|og\.png|google\w+\.html|.*\.webp)$/;
 
 /** The address a file is served at: pages have no ".html". */
 const urlOf = (file) => (file === 'index.html' ? '/' : `/${file.replace(/\.html$/, '')}`);

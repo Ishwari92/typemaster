@@ -1,3 +1,6 @@
+import Shot from '../../components/Shot.jsx';
+import mistakes from '../../images/test-mistakes.webp';
+
 export default function Content() {
   return (
     <>
@@ -20,6 +23,9 @@ export default function Content() {
         <li><strong>Mirror errors:</strong> the right finger on the wrong hand, such as <em>d</em> for <em>k</em>.</li>
         <li><strong>Late Shift:</strong> <em>THe</em> or <em>tHe</em>. Shift was held too long or pressed too late.</li>
       </ul>
+      <Shot src={mistakes} height={300} alt="A typing test with two wrong keys shown in red">
+        Right letters turn green and wrong keys red. Here an extra letter was typed twice where the space should be.
+      </Shot>
       <h2>Find your problem keys</h2>
       <p>
         Take five or six tests, then open your <a href="/statistics">statistics</a>. <strong>Mistakes to work on</strong> shows the characters you miss

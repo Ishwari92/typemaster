@@ -1,3 +1,6 @@
+import Shot from '../../components/Shot.jsx';
+import weakKeys from '../../images/weak-keys.webp';
+
 export default function Content() {
   return (
     <>
@@ -18,6 +21,9 @@ export default function Content() {
         <li><strong>Hesitating on certain keys.</strong> Often numbers, punctuation, or letters under the weaker fingers.</li>
         <li><strong>Reading one word at a time.</strong> Your hands finish a word before your eyes have reached the next.</li>
       </ul>
+      <Shot src={weakKeys} height={430} alt="The statistics page listing the characters missed most often">
+        An example from the <a href="/statistics">statistics</a> page: the keys missed most, and what was typed instead.
+      </Shot>
       <h2>Step 3: Work on that one thing</h2>
       <h3>If you look down</h3>
       <p>

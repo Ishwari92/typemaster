@@ -12,3 +12,6 @@ export * from './game/balloons.js';
 export * from './lessons/keyboard.js';
 export * from './lessons/lesson.js';
 export * from './daily/daily.js';
+export * from './game/boss.js';
+export * from './game/race.js';
+export * from './game/memory.js';

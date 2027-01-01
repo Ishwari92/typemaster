@@ -91,3 +91,4 @@ export function createTestFor(config, { customText = '', previousId, weakSpots }
 }
 export { dailyChallenge } from './daily.js';
 export { COURSE_UNITS, LESSONS, lessonFingers, lessonLines } from './course.js';
+export { RACE_WORD_LIST, memoryPhrase, pickBossWord } from './games.js';

@@ -73,8 +73,17 @@ export default function Home({ history, onStart }) {
           <a href="/typing-lessons" className="flex min-h-11 items-center text-xl font-medium transition-colors hover:text-accent">
             Typing lessons
           </a>
-          <a href="/balloon-typing-game" className="flex min-h-11 items-center text-xl font-medium transition-colors hover:text-accent">
-            Pop balloons
+          <a href="/learn" className="flex min-h-11 items-center text-xl font-medium transition-colors hover:text-accent">
+            Guides
+          </a>
+        </div>
+        <div className="flex flex-wrap items-baseline gap-x-6 border-t border-line py-3">
+          <h2 className="w-24 text-muted">Play</h2>
+          <a href="/typing-games" className="flex min-h-11 items-center text-xl font-medium transition-colors hover:text-accent">
+            Typing games
+          </a>
+          <a href="/typing-boss-battle" className="flex min-h-11 items-center text-xl font-medium transition-colors hover:text-accent">
+            Boss battle
           </a>
         </div>
       </div>
