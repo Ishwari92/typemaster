@@ -117,7 +117,7 @@ export function practiceStreaks(history, now) {
 export function testKind(config) {
   const { mode, amount, punctuation, numbers, language = 'en', difficulty = 'medium' } = config;
   if (mode === 'code') return `code ${config.codeLanguage}`;
-  if (mode === 'custom') return 'custom';
+  if (mode === 'custom' || mode === 'daily') return mode;
   if (mode === 'quote' || mode === 'weak') return `${mode} ${language}`;
   const expert = difficulty === 'expert'; // implies punctuation and numbers
   return [mode, amount, language, difficulty, expert || !!punctuation, expert || !!numbers].join(' ');

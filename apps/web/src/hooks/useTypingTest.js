@@ -66,6 +66,7 @@ export function useTypingTest(initialConfig, initialText, weakSpots) {
     words: state.words,
     separators: state.separators,
     typed: state.typed,
+    log: state.log,
     status,
     result,
     details,

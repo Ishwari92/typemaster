@@ -5,14 +5,8 @@ import Source from './Source.jsx';
 import { navigate } from '../site/router.js';
 import { trackResultShared } from '../utils/analytics.js';
 import { describeConfig, formatAccuracy, formatDuration, keyName } from '../utils/format.js';
-import { shareResult } from '../utils/share.js';
+import { SHARE_MESSAGES, shareResult } from '../utils/share.js';
 
-const SHARE_MESSAGES = {
-  shared: 'Result shared.',
-  copied: 'Result copied to your clipboard.',
-  failed: 'Your browser blocked copying. Check its clipboard permission and try again.',
-  cancelled: '',
-};
 
 const HEADINGS = { overall: 'New personal best', kind: 'New best for this test' };
 

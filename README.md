@@ -7,6 +7,7 @@ A minimalist typing speed test that runs in the browser, with no account needed.
 - WPM, raw WPM, accuracy and consistency, with trends, personal bests and your most-missed keys
 - Weak-key practice, made of words with the keys you miss most
 - Levels, badges and unlockable themes
+- A daily challenge: one text a day, the same for everyone, with a streak and a result to share
 - A touch typing course of 26 lessons, with a keyboard that shows the next key and finger
 - A balloon game for learning the letters
 - Works offline and can be installed as an app
@@ -79,6 +80,10 @@ When you change an article in a meaningful way, set `updated`. The build (`apps/
 - **XP** = (correct / 5) × accuracy² × difficulty (Easy 0.8, Medium 1, Hard 1.25, Expert 1.5, code 1.25), up to 3,000 a day. Level n needs 100 × n^1.5 XP.
 - Both are worked out from the saved history each time, so clearing the history resets them.
 - Themes are listed in `apps/web/src/utils/themes.js`, with their colours in `index.css`.
+
+## Daily challenge
+
+The texts are in `packages/content/src/daily.js`, the rules in `packages/engine/src/daily/`, the page in `apps/web/src/components/daily/`. Day 1 is 1 January 2027, and days change at midnight in the player's own time zone. Every weekday has a theme with its own list of texts. Adding to a list can change which text is today's, so add to the end and release it on another weekday. The first finished run of a day counts, goes into the statistics and sets the streak. Scores stay in the player's browser.
 
 ## Typing lessons
 

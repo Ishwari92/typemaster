@@ -1,15 +1,15 @@
-import { BookOpen, ChartLine, Gamepad2, GraduationCap, House, Keyboard, Settings as SettingsIcon, Trophy } from 'lucide-react';
+import { CalendarCheck, ChartLine, Gamepad2, GraduationCap, House, Keyboard, Settings as SettingsIcon, Trophy } from 'lucide-react';
 import ThemeToggle from './ThemeToggle.jsx';
 
 const LINKS = [
   { path: '/', label: 'Home', icon: House },
   { path: '/test', label: 'Test', icon: Keyboard },
+  { path: '/daily-typing-challenge', label: 'Daily', icon: CalendarCheck, className: 'max-md:hidden' },
   { path: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { path: '/statistics', label: 'Statistics', icon: ChartLine },
   // Phones have no room for more. There these are on the home page and in the footer.
   { path: '/typing-lessons', label: 'Lessons', icon: GraduationCap, className: 'max-lg:hidden' },
   { path: '/balloon-typing-game', label: 'Game', icon: Gamepad2, className: 'max-md:hidden' },
-  { path: '/learn', label: 'Learn', icon: BookOpen, className: 'max-md:hidden' },
 ];
 
 export default function Header({ path, level, theme, onThemeChange, onOpenSettings }) {

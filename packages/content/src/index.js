@@ -84,8 +84,10 @@ export function createTestFor(config, { customText = '', previousId, weakSpots }
   if (config.mode === 'time' || config.mode === 'words') {
     return createTest(config, null, { wordOptions: wordOptions(config) });
   }
-  const source = config.mode === 'custom' ? { id: 'custom', text: customText } : findText(config, previousId);
+  const given = config.mode === 'custom' || config.mode === 'daily';
+  const source = given ? { id: config.mode, text: customText } : findText(config, previousId);
   const { words, separators } = parseText(source.text);
   return createTest(config, words, { separators, source });
 }
+export { dailyChallenge } from './daily.js';
 export { COURSE_UNITS, LESSONS, lessonFingers, lessonLines } from './course.js';

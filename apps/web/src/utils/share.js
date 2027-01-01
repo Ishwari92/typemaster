@@ -1,6 +1,13 @@
 import { describeConfig, formatAccuracy } from './format.js';
 
-const shareText = (result) =>
+export const SHARE_MESSAGES = {
+  shared: 'Result shared.',
+  copied: 'Result copied to your clipboard.',
+  failed: 'Your browser blocked copying. Check its clipboard permission and try again.',
+  cancelled: '',
+};
+
+const describe = (result) =>
   `I typed ${Math.round(result.wpm)} WPM with ${formatAccuracy(result.accuracy)} accuracy on TypeMaster (${describeConfig(result.config)}).`;
 
 function legacyCopy(text) {
@@ -16,11 +23,10 @@ function legacyCopy(text) {
 }
 
 /** Native share sheet on touch devices, clipboard elsewhere. */
-export async function shareResult(result) {
-  const text = shareText(result);
+export async function shareText(text, title) {
   if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
     try {
-      await navigator.share({ title: 'TypeMaster result', text });
+      await navigator.share({ title, text });
       return 'shared';
     } catch (error) {
       if (error.name === 'AbortError') return 'cancelled';
@@ -33,3 +39,5 @@ export async function shareResult(result) {
     return legacyCopy(text) ? 'copied' : 'failed';
   }
 }
+
+export const shareResult = (result) => shareText(describe(result), 'TypeMaster result');

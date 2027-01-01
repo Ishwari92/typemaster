@@ -1,5 +1,5 @@
 import { summarizeProgression } from '@typemaster/engine';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { cloneElement, useCallback, useEffect, useMemo, useState } from 'react';
 import ConsentNotice from './components/ConsentNotice.jsx';
 import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
@@ -13,7 +13,6 @@ import Leaderboard from './pages/Leaderboard.jsx';
 import Learn from './pages/Learn.jsx';
 import Level from './pages/Level.jsx';
 import NotFound from './pages/NotFound.jsx';
-import Privacy from './pages/Privacy.jsx';
 import TypingTest from './pages/TypingTest.jsx';
 import { usePwa } from './hooks/usePwa.js';
 import { useSettings } from './hooks/useSettings.js';
@@ -92,10 +91,10 @@ export default function App() {
           <TypingTest config={config} onConfigChange={changeConfig} {...testProps} />
         )}
         {route === 'landing' && <Landing key={path} path={path} {...testProps} />}
-        {(route === 'game' || route === 'lessons') && contentOf(path)}
+        {['game', 'lessons', 'privacy'].includes(route) && contentOf(path)}
+        {route === 'daily' && contentOf(path) && cloneElement(contentOf(path), testProps)}
         {route === 'article' && <Article path={path} />}
         {route === 'learn' && <Learn />}
-        {route === 'privacy' && <Privacy />}
         {route === 'notFound' && <NotFound />}
         {route === 'leaderboard' && history && <Leaderboard history={history} />}
         {route === 'statistics' && history && (

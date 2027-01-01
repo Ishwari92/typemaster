@@ -1,6 +1,6 @@
-import Breadcrumbs from '../components/Breadcrumbs.jsx';
-import Button from '../components/Button.jsx';
-import { setAnalyticsConsent, useAnalyticsConsent } from '../utils/analytics.js';
+import Breadcrumbs from '../../components/Breadcrumbs.jsx';
+import Button from '../../components/Button.jsx';
+import { setAnalyticsConsent, useAnalyticsConsent } from '../../utils/analytics.js';
 
 const STATUS = {
   unasked: 'You have not chosen yet, so analytics is off.',
@@ -29,7 +29,7 @@ export default function Privacy() {
         <p>TypeMaster works without an account and never asks for your name or email address.</p>
         <h2>What stays on your device</h2>
         <p>
-          Your results, lesson progress, settings and any custom text are saved in this browser and are not sent to us. The saved results
+          Your results, lesson progress, daily scores, settings and any custom text are saved in this browser and are not sent to us. The saved results
           include which keys and words you got wrong, which is how the statistics page finds your weak spots.
         </p>
         <p>

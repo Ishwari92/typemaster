@@ -11,3 +11,4 @@ export * from './progression/progression.js';
 export * from './game/balloons.js';
 export * from './lessons/keyboard.js';
 export * from './lessons/lesson.js';
+export * from './daily/daily.js';

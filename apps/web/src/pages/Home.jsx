@@ -1,4 +1,4 @@
-import { Keyboard } from 'lucide-react';
+import { CalendarCheck, Keyboard } from 'lucide-react';
 import Button from '../components/Button.jsx';
 import PageLinks from '../components/PageLinks.jsx';
 import { ARTICLE_PATHS, LANDING_PATHS } from '../site/pages.js';
@@ -47,9 +47,10 @@ export default function Home({ history, onStart }) {
           ? `Your best is ${Math.round(highestWpm)} WPM. You average ${Math.round(averageWpm)} WPM at ${formatAccuracy(averageAccuracy)} accuracy.`
           : 'The clock starts on your first keystroke. Results stay on this device.'}
       </p>
-      <Button variant="primary" icon={Keyboard} className="mt-8" onClick={() => navigate('/test')}>
-        Start typing test
-      </Button>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Button variant="primary" icon={Keyboard} onClick={() => navigate('/test')}>Start typing test</Button>
+        <Button icon={CalendarCheck} onClick={() => navigate('/daily-typing-challenge')}>Daily Challenge</Button>
+      </div>
       <div className="mt-14 w-full max-w-xl">
         <QuickStart label="Seconds" mode="time" amounts={DURATIONS} unit="seconds" onStart={startAmount} />
         <QuickStart label="Words" mode="words" amounts={WORD_COUNTS} unit="words" onStart={startAmount} />

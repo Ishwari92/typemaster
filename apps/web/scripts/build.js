@@ -15,7 +15,7 @@ const DIST = path.join(WEB, 'dist');
 const STATIC = path.join(WEB, '.static');
 const TEXT_FONT = 'figtree-latin-wght-normal';
 const TYPING_FONT = 'jetbrains-mono-latin-wght-normal';
-const TYPING_PAGES = ['home', 'test', 'landing', 'game', 'lessons'];
+const TYPING_PAGES = ['home', 'test', 'landing', 'game', 'lessons', 'daily'];
 
 const env = loadEnv('production', path.join(WEB, '../..'), '');
 

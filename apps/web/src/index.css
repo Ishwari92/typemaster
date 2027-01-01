@@ -660,3 +660,24 @@
   border-color: var(--accent);
   background: var(--accent);
 }
+
+/* The daily challenge: one square for each part of the text. */
+.daily-square {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 6px;
+  background: var(--correct);
+  color: var(--bg);
+  font: 700 0.875rem / 1 var(--font-mono);
+}
+
+.daily-square[data-level='1'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.daily-square[data-level='2'] {
+  background: var(--wrong);
+}

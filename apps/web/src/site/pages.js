@@ -176,6 +176,18 @@ export const PAGES = {
     related: ['/typing-lessons', '/learn/touch-typing-for-beginners', '/typing-practice', '/one-minute-typing-test'],
   },
 
+  '/daily-typing-challenge': {
+    name: 'daily',
+    file: 'daily/daily-typing-challenge',
+    label: 'Daily Challenge',
+    title: 'Daily Typing Challenge: One Text a Day | TypeMaster',
+    description:
+      'Type the text of the day, the same one for everyone. Your first run counts. Build a streak and share your score with friends. Free, no sign-up.',
+    heading: 'Daily Challenge',
+    summary: 'One text a day, the same for everyone. Keep your streak going.',
+    related: ['/one-minute-typing-test', '/balloon-typing-game', '/typing-lessons', '/learn/how-to-practice-typing-daily'],
+  },
+
   '/typing-lessons': {
     name: 'lessons',
     file: 'lessons/typing-lessons',
@@ -294,6 +306,7 @@ export const PAGES = {
 
   '/privacy': {
     name: 'privacy',
+    file: 'pages/privacy',
     label: 'Privacy',
     title: 'Privacy | TypeMaster',
     description: 'What TypeMaster stores on your device, what analytics collects if you agree to it, and how to change your mind.',
@@ -309,7 +322,7 @@ export const NOT_FOUND = {
 };
 
 const pathsOf = (name) => Object.keys(PAGES).filter((path) => PAGES[path].name === name);
-export const LANDING_PATHS = [...pathsOf('lessons'), ...pathsOf('landing'), ...pathsOf('game')];
+export const LANDING_PATHS = [...pathsOf('daily'), ...pathsOf('lessons'), ...pathsOf('landing'), ...pathsOf('game')];
 export const ARTICLE_PATHS = pathsOf('article');
 export const INDEXED_PATHS = Object.keys(PAGES).filter((path) => PAGES[path].index !== false);
 
